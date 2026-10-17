@@ -1,0 +1,36 @@
+# Raw dataset
+data/raw/
+
+# Large processed arrays
+*.npy
+*.npz
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# macOS files
+.DS_Store
+
+# Virtual environments
+venv/
+.venv/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+
+# Saved model files
+*.pkl
+*.joblib
+*.h5
+*.keras
+*.pt
+*.pth
