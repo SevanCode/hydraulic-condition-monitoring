@@ -1,0 +1,10 @@
+Item,Value
+Number of cycles,2205
+Number of sensor channels,17
+Number of targets,4
+Number of unique fault combinations,144
+Number of consecutive runs,194
+Number of cooler classes,3
+Number of valve classes,4
+Number of pump classes,3
+Number of accumulator classes,4
