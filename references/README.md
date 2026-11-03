@@ -40,25 +40,7 @@ The papers listed below use the UCI Condition Monitoring of Hydraulic Systems da
 
 ---
 
-## 3. Kokate et al. (2026)
-
-**Title:** Condition Monitoring of Hydraulic Systems Using Multi-output Classification Convolutional Neural Networks
-
-**Authors:** Mahak Kokate, Tarun Kumar, Pavan Kumar Kankar, Ankur Miglani
-
-**Publication:** Proceedings of the UNIfied Conference of DAMAS, IncoME VIII and TEPEN Conferences, Mechanisms and Machine Science, Vol. 185, pp. 371–384
-
-**DOI:** https://doi.org/10.1007/978-3-031-95963-9_27
-
-**Relevance to this project:**
-- Uses the same hydraulic condition-monitoring dataset.
-- Uses a multi-output CNN for fault classification.
-- Useful as a deep-learning baseline for the planned CNN experiments.
-- Reported overall classification accuracy is approximately 98.5%.
-
----
-
-## 4. Zhang and Ji (2026)
+## 3. Zhang and Ji (2026)
 
 **Title:** Deep Domain Adaptation for Cross-Condition Fault Diagnosis in Hydraulic Systems under Data Scarcity
 
@@ -72,7 +54,7 @@ The papers listed below use the UCI Condition Monitoring of Hydraulic Systems da
 
 ---
 
-## 5. Alenany, Helmi, and Nasef (2021)
+## 4. Alenany, Helmi, and Nasef (2021)
 
 **Title:** Comprehensive Analysis for Sensor-Based Hydraulic System Condition Monitoring
 
@@ -87,7 +69,7 @@ The papers listed below use the UCI Condition Monitoring of Hydraulic Systems da
 
 ---
 
-## 6. Bui Thanh (2026)
+## 5. Bui Thanh (2026)
 
 **Title:** Blockwise Joint Conformal Prediction for Simultaneous Multi-Component Condition Monitoring of Hydraulic Systems
 
@@ -101,7 +83,7 @@ The papers listed below use the UCI Condition Monitoring of Hydraulic Systems da
 
 ---
 
-## 7. Li et al. (2025)
+## 6. Li et al. (2025)
 
 **Title:** Multi-Sensor Data Fusion and Vibro-Acoustic Feature Engineering for Health Monitoring and Remaining Useful Life Prediction of Hydraulic Valves
 
@@ -115,7 +97,7 @@ The papers listed below use the UCI Condition Monitoring of Hydraulic Systems da
 
 ---
 
-## 8. Yildirim, Franco-Pereira, and Lillo (2025)
+## 7. Yildirim, Franco-Pereira, and Lillo (2025)
 
 **Title:** Condition Monitoring and Multi-Fault Classification of Hydraulic Systems Using Multivariate Functional Data Analysis
 
