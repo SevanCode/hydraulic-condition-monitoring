@@ -44,11 +44,15 @@ The papers listed below use the UCI Condition Monitoring of Hydraulic Systems da
 
 **Title:** Condition Monitoring of Hydraulic Systems Using Multi-output Classification Convolutional Neural Networks
 
-**Repository:** https://dspace.iiti.ac.in/handle/123456789/17149
+**Authors:** Mahak Kokate, Tarun Kumar, Pavan Kumar Kankar, Ankur Miglani
+
+**Publication:** Proceedings of the UNIfied Conference of DAMAS, IncoME VIII and TEPEN Conferences, Mechanisms and Machine Science, Vol. 185, pp. 371–384
+
+**DOI:** https://doi.org/10.1007/978-3-031-95963-9_27
 
 **Relevance to this project:**
-- Uses the same UCI dataset.
-- Uses a CNN on time-series sensor data.
+- Uses the same hydraulic condition-monitoring dataset.
+- Uses a multi-output CNN for fault classification.
 - Useful as a deep-learning baseline for the planned CNN experiments.
 - Reported overall classification accuracy is approximately 98.5%.
 
