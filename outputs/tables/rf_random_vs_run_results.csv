@@ -1,0 +1,9 @@
+model,target,split,criterion,train_cycles,test_cycles,accuracy,macro_f1,balanced_accuracy
+RandomForest,cooler,random,entropy,1764,441,1.0,1.0,1.0
+RandomForest,cooler,run,entropy,1860,345,1.0,1.0,1.0
+RandomForest,valve,random,entropy,1764,441,0.9795918367346939,0.9761821190999882,0.9805555555555556
+RandomForest,valve,run,entropy,1860,345,0.5130434782608696,0.46951197413351287,0.4882623224728488
+RandomForest,pump,random,entropy,1764,441,0.9977324263038548,0.9976348269990393,0.9986225895316805
+RandomForest,pump,run,entropy,1860,345,1.0,1.0,1.0
+RandomForest,accumulator,random,entropy,1764,441,0.9954648526077098,0.9945672638606622,0.9954080096356519
+RandomForest,accumulator,run,entropy,1860,345,0.7913043478260869,0.7804259110592128,0.7859507041319116

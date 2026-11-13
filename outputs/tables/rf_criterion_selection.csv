@@ -1,0 +1,9 @@
+target,criterion,cv_macro_f1
+cooler,entropy,0.9923887108707891
+cooler,gini,0.9923887108707891
+valve,entropy,0.39832768639596194
+valve,gini,0.3960151197768222
+pump,entropy,0.9929616919262063
+pump,gini,0.9916367937777514
+accumulator,entropy,0.7766520244778504
+accumulator,gini,0.7613047422728836
