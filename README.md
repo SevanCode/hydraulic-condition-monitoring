@@ -515,4 +515,4 @@ The goal is to determine how reported hydraulic fault-classification performance
 
 ## Project Documentation
 
-- [Part 1 — Dataset Groundwork and Exploratory Analysis](docs/part_01_dataset_groundwork/README.md)
+- [Part 1 — Dataset Groundwork and Exploratory Analysis](src/part_01_dataset_groundwork/README.md)
