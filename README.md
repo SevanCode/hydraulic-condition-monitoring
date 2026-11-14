@@ -510,3 +510,9 @@ The models will be evaluated across:
 - multiple random seeds
 
 The goal is to determine how reported hydraulic fault-classification performance changes when evaluation becomes more realistic and prevents different forms of information overlap.
+
+
+
+## Project Documentation
+
+- [Part 1 — Dataset Groundwork and Exploratory Analysis](docs/part_01_dataset_groundwork/README.md)
