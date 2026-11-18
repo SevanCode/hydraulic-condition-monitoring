@@ -1,16 +1,16 @@
-# Part 2 — Data Preparation and First Random Forest Evaluation
+# Part 2 — Data Preparation and Pilot Evaluations
 
 **Project:** Hydraulic Condition Monitoring  
 **Dataset:** [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems)  
-**Implementation:** [`notebooks/02_preparation.ipynb`](../../notebooks/02_preparation.ipynb), sections **2.1–2.13**  
+**Implementation:** [`notebooks/02_preparation.ipynb`](../../notebooks/02_preparation.ipynb), sections **2.1–2.23**  
 **Previous stage:** [Part 1 — Dataset Groundwork and Exploratory Analysis](../part_01_dataset_groundwork/README.md)  
-**Status:** Step 2 preparation, first Random Forest experiments, and saved-output verification completed; supervisor review pending.
+**Status:** Completed preparation, seed-42 baseline, three-seed Random Forest evaluation, MiniRocket frequency pilot, and final reproducibility audit (November 2026).
 
 ## 1. Purpose
 
 This project examines **whether the train/test splitting strategy changes the reported accuracy of hydraulic fault-diagnosis models**. In the original dataset, consecutive 60-second cycles often share the same component conditions. A random cycle-level split can put cycles from the same consecutive run in both training and testing, which may make evaluation easier than testing on unseen runs.
 
-Part 1 established that the data contain **2,205 cycles, 17 sensor channels, 144 unique four-component fault combinations, and 194 consecutive runs**. Part 2 uses that groundwork to prepare model inputs, save four controlled evaluation splits, and compare Random Forest performance under **random** and **run-based** evaluation.
+Part 1 established that the data contain **2,205 cycles, 17 sensor channels, 144 unique four-component fault combinations, and 194 consecutive runs**. Part 2 uses that groundwork to prepare model inputs, save four evaluation strategies, and compare Random Forest performance under **random** and **run-based** evaluation. It begins with the seed-42 pilot and then extends the analysis to three additional seeds, hyperparameter and regularization experiments, and a limited MiniRocket sampling-frequency pilot.
 
 The main objective of this first experiment is **not to maximize accuracy**. It is to assess how sensitive reported performance is to the evaluation design, especially for **RQ1 (random versus run-based evaluation)**.
 
@@ -22,9 +22,10 @@ The main objective of this first experiment is **not to maximize accuracy**. It 
 | Common-rate time-series input for MiniRocket and CNN | 10 Hz array of shape `(2205, 17, 600)`, saved to NumPy format |
 | Four train/test methods, reused across models | Random, run-based, fault-combination-based, and chronological splits; saved as CSV |
 | First test: Random Forest on random and run splits | Eight experiments (four targets × two splits), with predictions and metrics saved |
-| First comparison for supervisor discussion | Tables, class diagnostics, two figures, and reproducibility checks completed |
+| Seed-42 first comparison for supervisor discussion | Eight RF test evaluations, tables, class diagnostics, figures, and reproducibility checks completed |
+| Follow-up analysis | 24 three-seed RF test evaluations, 12 additional regularization studies, MiniRocket frequency pilot, and final audit |
 
-**Only Random Forest was trained in Step 2.** Training XGBoost, MiniRocket, and CNN is planned for later experiments.
+**Model scope:** Part 2 reports Random Forest test evaluations and a **MiniRocket + RidgeClassifier training-only validation pilot for Valve**. Full XGBoost, MiniRocket, and CNN comparisons across all four targets and four splits belong to the later main experiments.
 
 ---
 
@@ -66,17 +67,17 @@ The notebook uses SciPy's `resample_poly()` to represent all channels at a commo
 (2205 cycles, 17 channels, 600 time points)
 ```
 
-Signals originally sampled at 100 Hz are downsampled, 10 Hz signals remain unchanged, and 1 Hz signals are upsampled. **Upsampling does not create new physical observations**, and downsampling can remove useful high-frequency information. The chosen 10 Hz rate is a practical computational compromise to review before the main time-series model experiments.
+Signals originally sampled at 100 Hz are downsampled, 10 Hz signals remain unchanged, and 1 Hz signals are upsampled. **Upsampling does not create new physical observations**, and downsampling can remove useful high-frequency information. The initial 10 Hz rate was a practical computational compromise. It was later examined through a limited MiniRocket + Ridge validation pilot (Section 8).
 
 - **Drive-only file:** `MyDrive/hydraulic_project_outputs/processed/raw_resampled_10hz.npy` (large array, intentionally not committed to GitHub).
 - **Repository file:** [`data/processed/raw_resampled_10hz_channels.csv`](../../data/processed/raw_resampled_10hz_channels.csv) (channel order and frequencies).
-- **Use:** Planned MiniRocket and small CNN experiments.
+- **Use:** MiniRocket frequency pilot in this stage and planned CNN experiments in the main study.
 
 **Important:** Both representations describe the **same 2,205 cycles**, not two independent datasets.
 
 ---
 
-## 3. Four fixed train/test strategies
+## 3. Four initial train/test strategies (seed 42)
 
 All splits are defined using the cycle metadata produced in Part 1. They assign **original row indices** to training or testing; thus, each model can reuse the **same exact cycles** for any given saved split.
 
@@ -122,7 +123,7 @@ These are the **seed-42 definitions**. Repeated experiments with other seeds wil
 
 ---
 
-## 4. Optuna: selecting the Random Forest criterion
+## 4. Original seed-42 Optuna criterion selection
 
 Before final Random Forest training, the notebook compares **Gini impurity** and **entropy (information gain)** as decision-tree splitting criteria. Both seek useful class separation, but use different impurity measures.
 
@@ -150,7 +151,7 @@ The validation-fold diagnostic verified that **all target classes appeared in ev
 
 ---
 
-## 5. First Random Forest experiment
+## 5. First Random Forest experiment (seed 42)
 
 With criterion selection complete, the notebook trains **separate Random Forest classifiers for each of the four targets**, once under the random split and once under the run-based split:
 
@@ -174,7 +175,7 @@ The eight prediction CSVs appear in [`predictions/`](../../predictions/) and are
 
 ---
 
-## 6. Evaluation measures and results
+## 6. Original seed-42 test results
 
 Scores were calculated from the **saved test prediction files**, not manually entered from model output.
 
@@ -182,7 +183,7 @@ Scores were calculated from the **saved test prediction files**, not manually en
 - **Macro F1:** Average per-class F1 score, weighting each class equally; useful because class frequencies differ.
 - **Balanced accuracy:** Average recall over the classes; reduces the effect of unequal class frequencies.
 
-### 6.1 Actual held-out results (seed 42)
+### 6.1 Actual held-out results (seed 42; exploratory pilot)
 
 | Target | Split | Test cycles | Accuracy | Macro F1 | Balanced accuracy |
 |---|---|---:|---:|---:|---:|
@@ -233,59 +234,199 @@ A diagnostic also reports the frequency of the largest class in each test set. T
 
 ---
 
-## 7. Verification and reproducibility
+---
 
-The notebook performs two final checks:
+## 7. Follow-up three-seed Random Forest study (Sections 2.14–2.21)
 
-1. **File verification (Section 2.12):** Confirms that the Optuna table, eight prediction CSVs, two evaluation tables, and two figures exist.
-2. **Prediction-based metric check (Section 2.13):** Reloads all eight prediction files and recalculates **accuracy** and **Macro F1**. All recalculated values matched the saved results table within numerical tolerance.
+The original seed-42 results above were already examined when the follow-up was designed. **They are retained as a separate exploratory pilot**, not pooled with the later three-seed results. The follow-up uses seeds **101, 202, and 303** and saves each experiment's training/test assignments, Optuna records, predictions, and figures.
 
-This verifies the saved results can be reproduced **from the recorded predictions**; it does not independently establish that the entire experiment would be identical on every environment or that its conclusions generalize outside the current dataset.
+### 7.1 Additional split protocol and separation audits
 
-### Files relevant to Part 2
+The extension saved **10 outer partitions**: random, run-based, and combination-based splits at each of three seeds, plus one fixed chronological split. Every saved split was audited for test/train row overlap; none had overlapping cycle indices. The audit found no exactly identical 136-feature rows across train/test boundaries. Run-based splits had no shared `run_id`s; combination-based splits had neither shared complete fault combinations nor shared runs. However, a lack of exact duplicates **does not prove statistical independence** or rule out all information leakage.
 
-| Repository location | Files |
+| Split | Seeds | Main question | Limitation |
+|---|---|---|---|
+| Random cycle-level | 101, 202, 303 | Conventional cycle-level assessment | Entire runs and combinations may appear in both partitions |
+| Run-based | 101, 202, 303 | Generalization to withheld contiguous unchanged-label runs | Runs are not verified independent physical recording sessions |
+| Fault-combination-based | 101, 202, 303 | Generalization to unseen complete four-target fault combinations | Prepared, not part of the 24 RF test evaluations |
+| Chronological | One fixed boundary | Performance on later cycles | Cooler test data contain only condition class 100; no full three-class Cooler assessment |
+
+The run-based `GroupShuffleSplit` is based on **whole runs**, not an exactly fixed number of cycles. Because runs vary in length, run-based partitions have different test sizes and class compositions across seeds. The `run_id` denotes a contiguous stretch with unchanged four-component condition labels, **not an independently documented acquisition session**.
+
+Saved split audit: `part2_extension/tables/three_seed_split_audit.csv` and class coverage: `part2_extension/tables/three_seed_class_counts.csv` in the Google Drive output directory.
+
+### 7.2 Optuna and training-only model selection
+
+For each of the **four targets × two reported split types × three seeds = 24 configurations**, the extension optimized Random Forest on the corresponding **outer training data only**. Optuna used three-fold `GroupKFold` by `run_id`, maximizing validation **Macro F1**. The search considered seven hyperparameters: `n_estimators`, `max_depth`, `min_samples_leaf`, `min_samples_split`, `max_features`, `criterion`, and `class_weight`. It used **12 trials per configuration (288 original RF tuning trials)**. The fold class-coverage audit found no missing classes in the internal RF folds.
+
+After tuning, each selected model was refit on its entire outer training partition and evaluated on its held-out outer test partition. Training, tuning, standardization, and model selection did not use the corresponding outer test rows. The actual test predictions and class probabilities are saved individually with a `_regreview.csv` suffix; selected hyperparameters and test row identifiers are retained in the model manifest.
+
+**Regularization follow-up.** The training-versus-grouped-validation Macro F1 gaps were especially large for Valve and Accumulator. We therefore ran **12 further Optuna studies** (two targets × two splits × three seeds) with stronger controls on tree depth, leaf size, split size, leaf-node count, and bootstrap sample size. **None of the 12 configurations improved validation Macro F1** over the previously selected RF settings, so all 24 original Optuna configurations were retained. A smaller train/validation gap by itself was not used as a selection criterion.
+
+| Target | Random-split original validation Macro F1 | Run-split original validation Macro F1 | Random-split stronger-reg. validation Macro F1 | Run-split stronger-reg. validation Macro F1 |
+|---|---:|---:|---:|---:|
+| Valve | 0.7020 | 0.6547 | 0.6978 | 0.6355 |
+| Accumulator | 0.7755 | 0.7883 | 0.7611 | 0.7629 |
+
+These are averages of the three seeds' **internal validation scores**, not the final test metrics. A persistent gap may reflect differences between runs and cannot be assigned solely to overfitting from these diagnostics.
+
+### 7.3 Final held-out RF test results: means across three seeds
+
+**The following table reports actual held-out test results**, recalculated from the 24 saved prediction files. Random and run-based test sets differ, so a score gap is **not itself a causal estimate of leakage**.
+
+| Target | Random test accuracy | Run-based test accuracy | Random test Macro F1 | Run-based test Macro F1 |
+|---|---:|---:|---:|---:|
+| Cooler | **99.77%** | **99.49%** | 0.9977 | 0.9942 |
+| Valve | **97.66%** | **73.89%** | 0.9713 | 0.6916 |
+| Pump | **99.62%** | **99.74%** | 0.9954 | 0.9949 |
+| Accumulator | **98.26%** | **61.78%** | 0.9798 | 0.6612 |
+
+The mean random-minus-run test-accuracy difference is approximately **+23.77 percentage points for Valve** and **+36.48 points for Accumulator**. Cooler and Pump remain high under both methods. Run-based scores vary substantially across seeds; the groups selected for testing differ in composition and difficulty, not just in number.
+
+**Class-specific problems.** In the three-seed evaluation, Valve class **90** had mean recall about **34.95%** under run-based splitting versus **94.44%** under random splitting. Accumulator class **90** had mean recall about **37.03%** under run-based splitting versus **97.73%** under random splitting. The per-seed confusion matrices provide detailed evidence about which conditions were confused.
+
+Key files in Google Drive:
+
+- `part2_extension/tables/rf_final_test_metrics_regreview.csv` — all 24 test evaluations.
+- `part2_extension/tables/rf_final_three_seed_summary.csv` — mean and standard deviation by target/split.
+- `part2_extension/tables/rf_final_random_minus_run_regreview.csv` — seed-specific differences.
+- `part2_extension/tables/rf_final_class_metrics_regreview.csv` — class precision, recall, F1, and support.
+- `part2_extension/tables/rf_final_model_manifest.csv` — model configuration and prediction provenance.
+- `part2_extension/predictions/rf_{target}_{split}_seed{seed}_regreview.csv` — test rows and predictions.
+- `part2_extension/figures/` — 48 count/normalized confusion matrices, three-seed accuracy and Macro F1 figures, class-recall heatmaps, and regularization diagnostics.
+
+---
+
+## 8. MiniRocket + Ridge sampling-frequency pilot (Sections 2.22–2.22.8)
+
+A limited training-only pilot addressed the professor's question about **why 10 Hz** was used for the time-series representation. This was **not a held-out MiniRocket test experiment** and cannot determine the optimal sampling rate for all targets or for the CNN.
+
+- **Target:** Valve only.
+- **Subset:** **785 cycles from 73 contiguous runs**, drawn exclusively from the run-based **seed-101 outer training** partition. Outer test cycles were excluded.
+- **Validation:** two fixed, run-separated folds, with 401/384 and 384/401 train/validation cycles. All four Valve classes are present in both folds, but class distributions remain imperfectly balanced.
+- **Source:** all 17 original sensor files, resampled to 10, 20, 50, or 100 Hz using `resample_poly`, rather than upsampling an already downsampled 10 Hz tensor. The newly built 10 Hz tensor was checked against the original saved representation.
+- **Preprocessing:** channel normalization calculated exclusively on each training fold; MiniRocket transformation fit on training folds; `StandardScaler` fit on training-derived MiniRocket features; `RidgeClassifier` fit on the transformed training fold.
+- **Search:** **12 Optuna trials** over frequency `{10,20,50,100}`, `n_kernels` `{840,1680}`, and logarithmically sampled Ridge `alpha` in `[0.01, 100]`. Selection objective: average **validation Macro F1** across the two folds.
+
+### 8.1 Controlled frequency comparison
+
+For the first four trials, kernels were fixed at **840** and Ridge alpha at **1.0**, so the frequency was the only changed hyperparameter:
+
+| Frequency | Fold 1 validation Macro F1 | Fold 2 validation Macro F1 | Mean validation Macro F1 |
+|---|---:|---:|---:|
+| **10 Hz** | 0.6584 | 0.5543 | **0.6064** |
+| 20 Hz | 0.4681 | 0.5001 | 0.4841 |
+| 50 Hz | 0.4817 | 0.4290 | 0.4554 |
+| 100 Hz | 0.5301 | 0.3887 | 0.4594 |
+
+This controlled comparison supports **10 Hz as a reasonable frequency in this Valve/MiniRocket pilot**, not as a globally optimal frequency.
+
+### 8.2 Best of all 12 Optuna trials
+
+| Setting/result | Value |
+|---|---:|
+| Best trial | **11** |
+| Sampling frequency | **10 Hz** |
+| MiniRocket kernel count | **1,680** |
+| Ridge alpha | **24.3278** |
+| Fold 1 validation Macro F1 | 0.7380 |
+| Fold 2 validation Macro F1 | 0.5567 |
+| **Mean validation Macro F1** | **0.6474** |
+| Improvement over initial fixed-settings trial | **+0.0410** (4.10 percentage points) |
+
+The two validation folds still differ considerably, and the best value was selected after comparing multiple trials; it may be optimistic. **Do not report 0.6474 as an independent MiniRocket test score.**
+
+Key files in Google Drive: `part2_extension/tables/minirocket_final_12_trials.csv`, `part2_extension/studies/minirocket_final_selection.json`, the verified 12-trial SQLite study `part2_extension/studies/minirocket_valve_hz_verified12.sqlite3`, and `part2_extension/figures/minirocket_frequency_comparison.png` and `minirocket_optuna_trial_history.png`.
+
+---
+
+## 9. Reproducibility and final verification
+
+### 9.1 Original seed-42 pilot audit
+
+Original notebook Sections **2.12–2.13** checked the existence of the seed-42 criterion table, eight RF prediction CSVs, two evaluation tables, and figures, and then recalculated held-out accuracy and Macro F1 directly from the saved predictions. Those comparisons matched the saved scores. The original repository paths are documented in Sections 2–6 above.
+
+### 9.2 Final extended study audit (Sections 2.23.1–2.23.3)
+
+The final audit independently verified:
+
+- **167 required output files checked; 0 missing.**
+- **24 RF test evaluations recalculated from saved predictions; 0 metric mismatches.**
+- Test-row identifiers and actual labels agreed with the saved outer splits; all outer train/test cycle indices were disjoint.
+- Run-based training and test partitions had no shared contiguous-run identifiers.
+- Class-probability columns contained finite values and summed to approximately one.
+- **12 completed MiniRocket Optuna trials**, including the selected trial, in the verified SQLite database.
+- The MiniRocket pilot cycles were disjoint from the outer test set, and its validation folds had no shared runs or missing Valve classes.
+
+The notebook reports **`Final Part 2 audit: PASSED`** and saves `part2_extension/tables/part2_final_audit.json` plus `rf_final_independent_audit.csv`.
+
+These checks verify **the consistency of the saved artifacts and recorded predictions**; they do not establish external generalizability or ensure exact numerical rerun equivalence on another software/hardware environment.
+
+### 9.3 Output locations
+
+**Repository-backed original pilot files:**
+
+| Path relative to repository root | Contents |
 |---|---|
-| [`data/processed/`](../../data/processed/) | `summary_features_136.csv`, `raw_resampled_10hz_channels.csv` (and the Part 1 cycle metadata) |
-| [`splits/`](../../splits/) | Four `*_split_seed42.csv` files |
-| [`predictions/`](../../predictions/) | Eight `rf_<target>_<split>_seed42.csv` files |
-| [`outputs/tables/`](../../outputs/tables/) | `rf_criterion_selection.csv`, `rf_random_vs_run_results.csv`, `rf_random_vs_run_comparison.csv` |
-| [`outputs/figures/`](../../outputs/figures/) | `rf_random_vs_run_accuracy.png`, `rf_random_vs_run_macro_f1.png` |
-| Google Drive only | `processed/raw_resampled_10hz.npy` |
+| [`data/processed/`](../../data/processed/) | Tabular features, channel metadata, cycle metadata |
+| [`splits/`](../../splits/) | Four seed-42 train/test splits |
+| [`predictions/`](../../predictions/) | Eight seed-42 RF prediction files |
+| [`outputs/tables/`](../../outputs/tables/) | Seed-42 criterion selection, test metrics, random-versus-run comparison |
+| [`outputs/figures/`](../../outputs/figures/) | Seed-42 accuracy and Macro F1 figures |
+
+**Google Drive extended-study directory** (the larger experiment output collection):
+
+```text
+MyDrive/hydraulic_project_outputs/
+├── processed/
+│   ├── cycle_metadata.csv
+│   ├── summary_features_136.csv
+│   ├── raw_resampled_10hz.npy
+│   └── raw_resampled_10hz_channels.csv
+└── part2_extension/
+    ├── frozen_protocol.json
+    ├── regularization_protocol_v1.json
+    ├── splits/        # 10 outer splits + MiniRocket fold assignments
+    ├── studies/       # 24 RF tuning studies, 12 reg. studies, 12-trial MiniRocket backup
+    ├── predictions/   # 24 final RF test prediction CSVs
+    ├── tables/        # diagnostics, test metrics, summaries, audit records
+    └── figures/       # confusion matrices, test comparisons, MiniRocket figures
+```
+
+The original large `.npy` tensor and much of the extended experimental evidence are maintained in Google Drive rather than committed to the repository; the README describes their **source locations** and does not assert they have been pushed to GitHub.
 
 ---
 
-## 8. Limitations and interpretation safeguards
+## 10. Limitations and interpretation safeguards
 
-1. **One split seed:** The first comparison uses seed 42 and is a preliminary baseline. Repeated, carefully designed evaluations are needed before making general claims.
-2. **Different test sizes and composition:** Random testing uses **441 cycles (20.0%)**; run-based testing uses **345 cycles (15.6%)** because `GroupShuffleSplit` samples **runs**, not cycles. The class distributions and underlying difficulty also differ. These are potential contributors to the observed performance gaps.
-3. **No proof of the mechanism yet:** The label-block structure and score differences are consistent with concern about related recordings, but they do **not alone prove** that the model memorized neighboring cycles. RQ2 must investigate sensor similarity and possible acquisition-time shortcuts.
-4. **Run-based does not mean combination-disjoint:** Ten complete combinations still occur in both partitions of the run-based split. The combination-based split is needed to test unseen complete combinations.
-5. **Chronological Cooler coverage:** Only Cooler class **100** appears in the chronological test set, so that split cannot assess generalization across all three Cooler classes.
-6. **10 Hz resampling trade-off:** Reducing 100 Hz signals to 10 Hz may lose information; upsampling 1 Hz signals creates estimated intermediate points, not additional physical measurements.
-7. **Perfect performance is not sufficient evidence of generalization or overfitting:** The 100% Cooler and Pump test scores reflect the selected held-out sets and should not be extended to every operating condition.
-
-These points should be discussed when interpreting the first results, rather than modifying final test splits or model parameters after seeing the scores.
-
----
-
-## 9. Reproducing this stage
-
-1. Download the original dataset from the [UCI repository](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) and place the sensor files and `profile.txt` under `MyDrive/hydraulic_dataset/`.
-2. Open [`notebooks/02_preparation.ipynb`](../../notebooks/02_preparation.ipynb) in Google Colab and mount Google Drive. The notebook uses temporary Colab storage to process a copy of the raw files.
-3. Execute the setup and Part 1 cells to construct and save the cycle metadata, followed by **Part 2, Sections 2.1–2.5**, to generate the two input representations and four split CSVs.
-4. Run **Sections 2.6–2.7** for Optuna criterion selection and validation-fold class checks. With the saved seed-42 results, entropy is selected for all four targets (Cooler tied with Gini).
-5. Run **Sections 2.8–2.13** to train the eight RF configurations, save predictions, calculate the metrics, create comparison figures, and perform reproducibility checks.
-6. Compare the results with the versioned CSVs and figures in this repository. The final Colab utility cell optionally packages small outputs for GitHub upload; it does not run additional experiments.
-
-**Note:** Original sensor files and the full `raw_resampled_10hz.npy` array are not committed to the Git repository; regenerate them from the original UCI files and the notebook.
+1. **Operational run grouping:** `run_id` denotes contiguous cycles sharing an unchanged label vector, not independently verified physical recording sessions. Run-based isolation therefore does not guarantee full independence between recordings.
+2. **Different test compositions:** Random and run-based partitions differ in test sample counts, class distributions, and run difficulty. Their score differences cannot be wholly attributed to within-run similarity.
+3. **Exploratory development:** The seed-42 pilot results influenced subsequent experimentation; later seeds are a sensitivity analysis, not a fully blinded independent replication.
+4. **Unseen-combination/chronological splits:** These were prepared and audited, not used in the 24 final RF test evaluations. The chronological Cooler test subset contains only class 100.
+5. **Regularization follow-up:** The more restrictive tree settings failed to improve training-only validation Macro F1; this does not prove that overfitting or distribution shift is absent.
+6. **Time-series resampling:** 100 Hz to 10 Hz loses high-frequency detail; upsampling 1 Hz channels creates interpolated values, not additional measurements.
+7. **Limited MiniRocket scope:** One target, 785 cycles, two fold assignments, a 12-trial budget, imperfect class balance, and no held-out MiniRocket test. Its selected validation performance is not a general-purpose test estimate.
+8. **Perfect classification on some partitions:** Near-100% Cooler/Pump scores must not be interpreted as proof of robust deployment performance across operating regimes.
 
 ---
 
-## 10. Conclusion and next step
+## 11. Reproducing Part 2
 
-The Step 2 baseline shows a **large random-versus-run performance gap for Valve (about 46.65 accuracy percentage points) and Accumulator (about 20.42 points)**, while Cooler and Pump show little or no decrease. The direction and size of the gap therefore depend on the component being predicted.
+1. Download the source dataset from the [UCI repository](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) and place all original `*.txt` sensor files plus `profile.txt` in `MyDrive/hydraulic_dataset/`. Keep the same cycle row ordering.
+2. Open [`notebooks/02_preparation.ipynb`](../../notebooks/02_preparation.ipynb) in Google Colab and mount the correct Google Drive account. The notebook expects `MyDrive/hydraulic_project_outputs/` for saved outputs.
+3. Execute **Sections 2.1–2.5** to generate the feature matrix, 10 Hz tensor, metadata, and initial splits. Then use **Sections 2.6–2.13** for the original seed-42 criterion-selection pilot, eight model tests, figures, and verification.
+4. For the follow-up, execute **Sections 2.14–2.21** in notebook order. These construct/freeze seeds 101, 202, 303, tune RF using training-only folds, inspect training/validation gaps, perform the targeted regularization follow-up, and save the 24 final RF test predictions, metrics, and figures.
+5. For the MiniRocket frequency pilot, use **Sections 2.22–2.22.8**, keeping the same 785-cycle training-only subset and saved run-separated folds. The tested dependency setup used `numpy==2.3.5`, `numba==0.63.1`, `aeon==1.6.0`, and Optuna 4.x. A Colab restart after installing incompatible dependencies is sometimes necessary. Restore variables from the saved metadata/folds, rather than rerunning expensive RF experiments after a restart.
+6. Completed Optuna studies and prediction files are saved, so **inspection and auditing need not retrain the models**. To verify the existing outputs, execute **Sections 2.23.1–2.23.3** with the correct path variables. Keep saved seed/test partitions fixed and never select hyperparameters using outer test performance.
 
-The next action is to **share the initial Random Forest results with the supervisor** and agree on the paper's framing. Subsequent work will evaluate **Random Forest, XGBoost, MiniRocket, and a small CNN** across the saved evaluation strategies and investigate **why** the observed differences occur.
+Environment/library versions may influence exact numerical reproducibility; the saved per-trial and per-prediction artifacts are the reference for the reported results.
 
-**Main takeaway:** High scores under random splitting are not sufficient evidence of robust fault recognition; evaluation design must be examined and reported alongside classification metrics.
+---
+
+## 12. Conclusion and next stage
+
+The original seed-42 Random Forest pilot showed a large random-versus-run test gap for Valve and Accumulator. The follow-up three-seed experiment found the same **qualitative sensitivity**, with mean accuracy changing from **97.66% to 73.89% for Valve** and **98.26% to 61.78% for Accumulator** when switching from random to run-based evaluation. Cooler and Pump remained near-perfect under both protocols. Stronger RF tree constraints did not improve validation Macro F1 in the targeted follow-up.
+
+The MiniRocket pilot made the initial 10 Hz choice testable: with fixed settings, 10 Hz performed best among 10/20/50/100 Hz; after 12 Optuna trials, its best observed run-separated **validation** Macro F1 was **0.6474** at 10 Hz with 1,680 kernels and Ridge alpha approximately 24.33.
+
+**Part 2 is completed as a preparation-and-pilot stage, not as the full answer to the scientific paper.** The next stage will compare Random Forest, XGBoost, MiniRocket, and CNN under appropriate held-out protocols and investigate the causes of differences between splitting methods, including neighboring-cycle similarity, acquisition-order or temperature-related shortcuts, unseen complete fault combinations, and chronological generalization.
