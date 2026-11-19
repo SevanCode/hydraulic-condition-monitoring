@@ -1,0 +1,38 @@
+{
+  "generated_at_utc": "2026-11-19T20:46:44.251235+00:00",
+  "source_notebook": "04_research_analysis.ipynb",
+  "status": "research_analysis_completed_and_prediction_audited",
+  "tables": [
+    "rq1_model_target_summary.csv",
+    "rq1_seed_level_gaps.csv",
+    "rq2_neighbor_analysis_summary.csv",
+    "rq2_proximity_accuracy_comparison.csv",
+    "rq2_temperature_comparison.csv",
+    "rq2_temporal_exclusion_comparison.csv",
+    "rq2_temporal_exclusion_seed_level.csv",
+    "rq3_model_target_summary.csv",
+    "rq3_seed_level_comparison.csv",
+    "rq4_chronological_model_summary.csv",
+    "rq4_chronological_seed_results.csv",
+    "run_generalization_robustness.csv",
+    "run_seed_winners_with_ties.csv"
+  ],
+  "figures": [
+    "rq1_accuracy_gaps_with_variability.png",
+    "rq2_nearest_neighbor_proximity.png",
+    "rq2_proximity_accuracy_comparison.png",
+    "rq2_temperature_comparison.png",
+    "rq2_temporal_exclusion_comparison.png",
+    "rq3_unseen_combination_macro_f1.png",
+    "rq4_chronological_accuracy.png",
+    "rq4_chronological_macro_f1.png",
+    "run_macro_f1_heatmap.png"
+  ],
+  "audits": [
+    "all_192_prediction_checks.csv",
+    "part4_prediction_audit.json",
+    "rq2_evidence_synthesis.md"
+  ],
+  "source_evaluations": 192,
+  "supervisor_follow_up": "Confirm acceptance of exploratory CNN V2 versus original fixed CNN V1 no-tuning protocol"
+}

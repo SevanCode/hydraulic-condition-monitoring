@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-11-19T20:46:31.678741+00:00",
+  "verified_prediction_files": 192,
+  "unique_model_target_split_seed_groups": 192,
+  "split_definitions_checked": 12,
+  "accuracy_mismatches": 0,
+  "eligible_macro_f1_mismatches": 0,
+  "note": "Verified saved outputs; this does not prove external deployment generalization, full independent replication, or complete freedom from earlier exploratory test-informed design."
+}
