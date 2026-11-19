@@ -1,0 +1,13 @@
+model,target,mean_per_combination_accuracy,n_combination_evaluations
+MiniRocket,accumulator,0.9040242606165527,87
+MiniRocket,cooler,0.999843969418006,87
+MiniRocket,pump,0.9539546097355428,87
+MiniRocket,valve,0.9597705877624741,87
+RandomForest,accumulator,0.9238392439203797,87
+RandomForest,cooler,0.9996359286420139,87
+RandomForest,pump,0.9960043787629994,87
+RandomForest,valve,0.41033534867206267,87
+XGBoost,accumulator,0.9230954756309727,87
+XGBoost,cooler,0.9914183179903261,87
+XGBoost,pump,0.9885853609991542,87
+XGBoost,valve,0.7619773735392397,87

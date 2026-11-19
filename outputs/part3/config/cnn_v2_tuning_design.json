@@ -1,0 +1,62 @@
+{
+  "version": "cnn_tuning_v2",
+  "status": "exploratory_posthoc_refinement",
+  "parent_protocol_sha256": "2fd9e9eb04ebd4dcc41084479146a69b1238aa37dcd42aed8c1a6fb2ca9b2403",
+  "raw_sha256": "6c8bae5e30f3119f35c0e07d0b6a2d6d84598a278b1c4d51f01dc8357bfb83cf",
+  "development_rows_sha256": "42ab4e492638e55feb941325a583b2b54381eafccf5f53e0180292b5a302c252",
+  "development_cycles": 222,
+  "n_validation_folds": 2,
+  "folds": [
+    {
+      "train_sha256": "6460a3bbc3995df7ee5b78b720bd117685cd0f378985d1fa0386427d8fc1a70e",
+      "validation_sha256": "e57f1f2b8c10e76ec09d1bc37e6668952e21d807e7a4de8ed90962dbefe59e05"
+    },
+    {
+      "train_sha256": "5a859ab07d86275af6b988de4e2df1b4c262c5d3f34577cadf0eb37cbca381ed",
+      "validation_sha256": "78cdb98aca4401acbc17b2e4982beb5aa2606a363c335031f6c6c0158b014731"
+    }
+  ],
+  "objective": "equal_target_mean_validation_macro_f1",
+  "max_epochs": 200,
+  "minimum_loss_improvement": 0.001,
+  "n_trials": 12,
+  "search_space": {
+    "filters": [
+      "32-64",
+      "64-128"
+    ],
+    "kernel_size": [
+      3,
+      5,
+      7
+    ],
+    "dropout": [
+      0.1,
+      0.2,
+      0.3,
+      0.4
+    ],
+    "learning_rate": [
+      0.0001,
+      0.003
+    ],
+    "weight_decay": [
+      0.0,
+      1e-05,
+      0.0001,
+      0.001
+    ],
+    "patience": [
+      10,
+      15,
+      20
+    ]
+  },
+  "fixed": {
+    "sampling_hz": 10,
+    "batch_size": 32,
+    "optimizer": "Adam",
+    "normalization": "training_only_channel_zscore"
+  },
+  "test_data_used_for_tuning": false
+}

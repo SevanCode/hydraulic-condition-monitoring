@@ -1,0 +1,21 @@
+{
+  "version": "cnn_v2_candidate",
+  "status": "not_yet_frozen_for_main_experiments",
+  "tuning_design_sha256": "b12e7f54f95c2e2ca8297ff1dbd0fb66140959442d6311fa264984f99f9e8b27",
+  "best_trial": 11,
+  "mean_validation_macro_f1": 0.542356672006553,
+  "params": {
+    "filters": "32-64",
+    "kernel_size": 3,
+    "dropout": 0.2,
+    "learning_rate": 0.0029706797973711434,
+    "weight_decay": 0.0001,
+    "patience": 20
+  },
+  "target_validation_f1": {
+    "cooler": 1.0,
+    "valve": 0.09787234042553192,
+    "pump": 0.7536980749746707,
+    "accumulator": 0.31785627262600946
+  }
+}

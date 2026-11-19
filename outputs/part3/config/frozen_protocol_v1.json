@@ -1,0 +1,75 @@
+{
+  "protocol_id": "main_fixed_v1",
+  "dataset": "UCI Hydraulic Condition Monitoring",
+  "targets": [
+    "cooler",
+    "valve",
+    "pump",
+    "accumulator"
+  ],
+  "splits": [
+    "random",
+    "run",
+    "combination",
+    "time"
+  ],
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "feature_representations": {
+    "tabular": "136 statistical features",
+    "time_series_hz": 10,
+    "time_series_shape": [
+      2205,
+      17,
+      600
+    ]
+  },
+  "models": {
+    "RandomForest": {
+      "n_estimators": 500,
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "max_features": "sqrt",
+      "bootstrap": true
+    },
+    "XGBoost": {
+      "n_estimators": 300,
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 1.0,
+      "tree_method": "hist"
+    },
+    "MiniRocket": {
+      "sampling_hz": 10,
+      "n_kernels": 840,
+      "ridge_alpha": 1.0
+    },
+    "CNN": {
+      "conv_filters": [
+        32,
+        64
+      ],
+      "kernel_size": 5,
+      "dropout": 0.2,
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "epochs": 20,
+      "early_stopping": false
+    }
+  },
+  "selection_metric": "macro_f1",
+  "test_data_used_for_selection": false,
+  "time_split": "Fixed chronological partition reused across all training seeds",
+  "notes": [
+    "No split-specific hyperparameter tuning",
+    "All predictions saved before metric aggregation",
+    "10 Hz was investigated in the exploratory Part 2 pilot",
+    "Run IDs are consecutive unchanged-label segments"
+  ]
+}

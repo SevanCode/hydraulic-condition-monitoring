@@ -1,0 +1,14 @@
+{
+  "architecture": "Conv1d-ReLU-MaxPool1d-Conv1d-ReLU-MaxPool1d-AdaptiveAvgPool1d-Dropout-Linear",
+  "backend": "pytorch",
+  "checkpoint_selection": "final_epoch_only",
+  "class_weights": null,
+  "conv_padding": 2,
+  "input_channels": 17,
+  "loss": "CrossEntropyLoss",
+  "normalization": "per_channel_training_only_zscore",
+  "optimizer": "Adam",
+  "pool_kernel": 2,
+  "validation_selection": "none",
+  "weight_decay": 0.0
+}

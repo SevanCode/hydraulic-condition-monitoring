@@ -1,0 +1,39 @@
+{
+  "protocol_id": "cnn_v2_exploratory_fixed",
+  "status": "posthoc_exploratory_refinement",
+  "parent_protocol_sha256": "2fd9e9eb04ebd4dcc41084479146a69b1238aa37dcd42aed8c1a6fb2ca9b2403",
+  "candidate_sha256": "172e7d3ff09a7f31d03567fdf845eb3388b94a875912994aa47fd07e4023617a",
+  "policy_analysis_sha256": "0c04fb5dfee7b4e6f168c7e0f10a83570e9ea84c0b15a9a7f52e24b3cc4c70de",
+  "model_params": {
+    "filters": "32-64",
+    "kernel_size": 3,
+    "dropout": 0.2,
+    "learning_rate": 0.0029706797973711434,
+    "weight_decay": 0.0001,
+    "patience": 20
+  },
+  "batch_size": 32,
+  "maximum_epochs": 120,
+  "warmup_epochs": 30,
+  "patience": 20,
+  "minimum_macro_f1_improvement": 0.01,
+  "selection_metric": "validation_macro_f1",
+  "inner_validation": {
+    "group": "run_id",
+    "folds": 2,
+    "splitter": "GroupShuffleSplit",
+    "candidate_splits": 128,
+    "validation_group_fraction": 0.25,
+    "random_state_base": 50000,
+    "minimum_class_cycles_per_side": 5,
+    "validation_cycle_fraction_min": 0.15,
+    "validation_cycle_fraction_max": 0.4,
+    "maximum_validation_group_jaccard": 0.5,
+    "fold_selection": "lowest mean target-wise train-validation class distribution distance"
+  },
+  "epoch_aggregation": "median rounded half up",
+  "final_fit": "fresh initialization on full outer training",
+  "normalization": "training_only_channel_zscore",
+  "test_data_for_selection": false,
+  "raw_sha256": "6c8bae5e30f3119f35c0e07d0b6a2d6d84598a278b1c4d51f01dc8357bfb83cf"
+}

@@ -1,0 +1,11 @@
+split,seed,train_cycles,test_cycles,overlap,cooler_train_classes,cooler_test_classes,valve_train_classes,valve_test_classes,pump_train_classes,pump_test_classes,accumulator_train_classes,accumulator_test_classes
+random,101,1764,441,0,3,3,4,4,3,3,4,4
+random,202,1764,441,0,3,3,4,4,3,3,4,4
+random,303,1764,441,0,3,3,4,4,3,3,4,4
+run,101,1679,526,0,3,3,4,4,3,3,4,4
+run,202,1706,499,0,3,3,4,4,3,3,4,4
+run,303,1860,345,0,3,3,4,4,3,3,4,4
+combination,101,1893,312,0,3,3,4,4,3,3,4,4
+combination,202,1650,555,0,3,3,4,4,3,3,4,4
+combination,303,1900,305,0,3,3,4,4,3,3,4,4
+time,fixed,1767,438,0,3,1,4,4,3,3,4,4
