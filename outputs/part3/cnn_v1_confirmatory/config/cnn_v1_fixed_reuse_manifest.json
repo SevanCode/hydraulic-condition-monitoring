@@ -1,0 +1,54 @@
+{
+  "analysis_id": "cnn_v1_original_frozen_baseline",
+  "cnn_implementation_sha256": "ea7a1b883ad467491b9c2ab8d48df65c37b2faff9e8fbda9893a7f2e837a1b6a",
+  "comparison_scope": "confirmatory V1 vs fixed RF/XGB/MiniRocket; V2 supplementary/exploratory",
+  "early_stopping": false,
+  "implementation": {
+    "architecture": "Conv1d-ReLU-MaxPool1d-Conv1d-ReLU-MaxPool1d-AdaptiveAvgPool1d-Dropout-Linear",
+    "backend": "pytorch",
+    "checkpoint_selection": "final_epoch_only",
+    "class_weights": null,
+    "conv_padding": 2,
+    "input_channels": 17,
+    "loss": "CrossEntropyLoss",
+    "normalization": "per_channel_training_only_zscore",
+    "optimizer": "Adam",
+    "pool_kernel": 2,
+    "validation_selection": "none",
+    "weight_decay": 0.0
+  },
+  "input": "raw_resampled_10hz.npy; 17 channels x 600 samples",
+  "model_selection": "none",
+  "normalization": "fit on outer training rows only",
+  "parameters": {
+    "batch_size": 32,
+    "conv_filters": [
+      32,
+      64
+    ],
+    "dropout": 0.2,
+    "early_stopping": false,
+    "epochs": 20,
+    "kernel_size": 5,
+    "learning_rate": 0.001
+  },
+  "parent_protocol_sha256": "2fd9e9eb04ebd4dcc41084479146a69b1238aa37dcd42aed8c1a6fb2ca9b2403",
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "splits": [
+    "random",
+    "run",
+    "combination",
+    "time"
+  ],
+  "targets": [
+    "cooler",
+    "valve",
+    "pump",
+    "accumulator"
+  ],
+  "training_duration": "fixed 20 epochs for every run"
+}
