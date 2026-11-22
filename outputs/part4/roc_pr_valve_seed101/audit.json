@@ -1,0 +1,43 @@
+{
+  "method": "one-vs-rest",
+  "model": "RandomForest",
+  "target": "valve",
+  "seed": 101,
+  "splits": {
+    "random": {
+      "n": 441,
+      "classes": [
+        73,
+        80,
+        90,
+        100
+      ],
+      "probability_columns": [
+        "prob_class_73",
+        "prob_class_80",
+        "prob_class_90",
+        "prob_class_100"
+      ]
+    },
+    "run": {
+      "n": 526,
+      "classes": [
+        73,
+        80,
+        90,
+        100
+      ],
+      "probability_columns": [
+        "prob_class_73",
+        "prob_class_80",
+        "prob_class_90",
+        "prob_class_100"
+      ]
+    }
+  },
+  "notes": [
+    "ROC uses probabilities; precision/recall/F1 table uses saved y_pred; no retraining.",
+    "Curves compare different held-out test sets; they do not isolate a causal leakage effect.",
+    "Average precision depends on the class frequency in each respective test set."
+  ]
+}

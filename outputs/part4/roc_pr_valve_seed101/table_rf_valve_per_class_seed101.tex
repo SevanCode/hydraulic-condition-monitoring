@@ -1,0 +1,25 @@
+% Add to main.tex near the discussion of the Valve confusion matrices.
+% Requires \usepackage{booktabs} (already in the IEEE project).
+\begin{table}[t]
+\centering
+\caption{Per-class Valve test results for Random Forest (seed 101).}
+\label{tab:valve_perclass}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{llrrrr}
+\toprule
+Split & Class & Precision & Recall & F1 & $n$ \\
+\midrule
+Random & 73 & 1.000 & 0.972 & 0.986 & 72 \\
+ & 80 & 0.935 & 1.000 & 0.966 & 72 \\
+ & 90 & 1.000 & 0.931 & 0.964 & 72 \\
+ & 100 & 0.987 & 0.996 & 0.991 & 225 \\
+\midrule
+Run-based & 73 & 0.952 & 0.400 & 0.563 & 50 \\
+ & 80 & 0.284 & 0.700 & 0.404 & 30 \\
+ & 90 & 0.154 & 0.100 & 0.121 & 100 \\
+ & 100 & 0.814 & 0.861 & 0.837 & 346 \\
+\bottomrule
+\end{tabular}
+\end{table}
