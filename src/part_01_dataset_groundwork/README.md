@@ -2,7 +2,7 @@
 
 **Project:** Hydraulic Condition Monitoring  
 **Dataset:** [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems)  
-**Implementation:** [Google Colab notebook — `02_preparation.ipynb`](../../notebooks/02_preparation.ipynb) (cells from `# PART 1` through the combined fault-label plot)
+**Implementation:** [Google Colab notebook — `01_and_02_preparation.ipynb`](../../notebooks/01_and_02_preparation.ipynb) (cells from `# PART 1` through the combined fault-label plot)
 
 ## 1. Purpose
 
@@ -148,7 +148,7 @@ The central research goal remains the same: **determine whether high fault-class
 
 1. Obtain the original dataset from the [UCI repository](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems).
 2. Place the raw sensor files and `profile.txt` in the Google Drive folder expected by the notebook: `MyDrive/hydraulic_dataset/`.
-3. Open [`notebooks/02_preparation.ipynb`](../../notebooks/02_preparation.ipynb) in Google Colab.
+3. Open [`notebooks/01_and_02_preparation.ipynb`](../../notebooks/01_and_02_preparation.ipynb) in Google Colab.
 4. Run the setup and **Part 1** cells through the combined fault-label plot, stopping before the `Step 2 – Preparation and a First Test` heading.
 5. Check the saved metadata CSV, tables, and figures under `MyDrive/hydraulic_project_outputs/`.
 
