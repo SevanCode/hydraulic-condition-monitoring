@@ -212,7 +212,7 @@ Values are percentages, original → optimized, across the three seeds. The full
 | MiniRocket | Pump | 97.30 → 99.33 | 95.31 → 96.51 | 93.00 → 94.48 | 85.01 → 87.41 |
 | MiniRocket | Accumulator | 96.63 → 93.58 | 79.59 → 84.79 | 86.47 → 86.35 | 27.19 → 27.81 |
 | CNN | Cooler | 99.77 → 99.77 | 99.87 → 97.39 | 99.79 → 99.71 | N/A |
-| CNN | Valve | 90.45 → 100 | 75.41 → 100 | 75.10 → 100 | 78.50 → 96.69 |
+| CNN | Valve | 90.45 → 100 | 75.41 → 100 | 75.10 → 100 | 78.47 → 96.69 |
 | CNN | Pump | 98.99 → 98.76 | 96.15 → 88.88 | 93.44 → 86.68 | 83.52 → 47.62 |
 | CNN | Accumulator | 63.95 → 63.71 | 41.60 → 45.00 | 55.35 → 53.99 | 3.29 → 3.31 |
 
@@ -291,6 +291,15 @@ The final archive's recorded SHA-256 is:
 The archive includes 613 files, including the manifest itself. The raw sensor files, large raw tensor, Optuna SQLite databases and trained model binaries are not included. CSV trial records, selected configurations and predictions are included.
 
 ### 2. Verify and inspect the archived results
+
+For a convenient, read-only verification command, run from the repository root:
+
+~~~bash
+python -m pip install -r requirements-verify.txt
+python scripts/verify_release.py
+~~~
+
+See [the verification script](scripts/verify_release.py) and [minimal verification dependencies](requirements-verify.txt). It checks the distributed archive, all 384 main prediction metrics and the 60 optimized diagnostic file hashes using temporary extraction. The expanded manual verification example below is also available.
 
 From the repository root, open a Python interpreter or save the following as a temporary script and run it. It verifies every manifest entry, checks original/optimized test alignment and recalculates the 192 paired main metrics. It uses the release directory directly, without requiring Colab, a GPU or raw signals.
 
@@ -514,6 +523,8 @@ hydraulic-condition-monitoring/
     part3/                    # Final ten outer split files plus diagnostic folds
     ...                       # Preliminary seed-42 splits
   references/                 # Literature review and citations
+  scripts/verify_release.py   # Read-only archive verifier
+  requirements-verify.txt     # Minimal verification dependencies
   src/                        # Stage-specific methodology documentation
   README.md
 ~~~
@@ -550,7 +561,7 @@ release/
   REPRODUCIBILITY.md
 ~~~
 
-For detailed historical methods, see [Part 1](src/part_01_dataset_groundwork/README.md), [Part 2](src/part_02_preparation_and_first_test/README.md), [Part 3](src/part_03_main_experiments/README.md), [primary Part 4](src/part_04_research_analysis/README.md), and [CNN V1](src/part_05_cnn_v1_frozen_baseline/README.md). Older documentation describes the status at its respective stage; this README and the final archive take precedence for the final primary/sensitivity distinction. The [exploratory V2 report](src/part_04_research_analysis/README_exploratory_cnn_v2.md) and [ROC/PR notes](src/part_04_research_analysis/README_ROC_PR.md) are supplementary.
+For detailed historical methods, see [Part 1](src/part_01_dataset_groundwork/README.md), [Part 2](src/part_02_preparation_and_first_test/README.md), [Part 3](src/part_03_main_experiments/README.md), [primary Part 4](src/part_04_research_analysis/README.md), [CNN V1](src/part_05_cnn_v1_frozen_baseline/README.md), and [Part 6 — retrospective hyperparameter sensitivity](src/part_06_hyperparameter_sensitivity/README.md). Older documentation describes the status at its respective stage; this README and the final archive take precedence for the final primary/sensitivity distinction. The [exploratory V2 report](src/part_04_research_analysis/README_exploratory_cnn_v2.md) and [ROC/PR notes](src/part_04_research_analysis/README_ROC_PR.md) are supplementary.
 
 ## Limitations and interpretation
 
