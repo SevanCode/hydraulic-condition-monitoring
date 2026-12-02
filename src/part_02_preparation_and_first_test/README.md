@@ -2,7 +2,7 @@
 
 **Project:** Hydraulic Condition Monitoring  
 **Dataset:** [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems)  
-**Implementation:** [`notebooks/02_preparation.ipynb`](../../notebooks/02_preparation.ipynb), sections **2.1–2.23**  
+**Implementation:** [`notebooks/01_and_02_preparation.ipynb`](../../notebooks/01_and_02_preparation.ipynb), sections **2.1–2.23**  
 **Previous stage:** [Part 1 — Dataset Groundwork and Exploratory Analysis](../part_01_dataset_groundwork/README.md)  
 **Status:** Completed preparation, seed-42 baseline, three-seed Random Forest evaluation, MiniRocket frequency pilot, and final reproducibility audit (November 2026).
 
@@ -413,7 +413,7 @@ The original large `.npy` tensor and much of the extended experimental evidence 
 ## 11. Reproducing Part 2
 
 1. Download the source dataset from the [UCI repository](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) and place all original `*.txt` sensor files plus `profile.txt` in `MyDrive/hydraulic_dataset/`. Keep the same cycle row ordering.
-2. Open [`notebooks/02_preparation.ipynb`](../../notebooks/02_preparation.ipynb) in Google Colab and mount the correct Google Drive account. The notebook expects `MyDrive/hydraulic_project_outputs/` for saved outputs.
+2. Open [`notebooks/01_and_02_preparation.ipynb`](../../notebooks/01_and_02_preparation.ipynb) in Google Colab and mount the correct Google Drive account. The notebook expects `MyDrive/hydraulic_project_outputs/` for saved outputs.
 3. Execute **Sections 2.1–2.5** to generate the feature matrix, 10 Hz tensor, metadata, and initial splits. Then use **Sections 2.6–2.13** for the original seed-42 criterion-selection pilot, eight model tests, figures, and verification.
 4. For the follow-up, execute **Sections 2.14–2.21** in notebook order. These construct/freeze seeds 101, 202, 303, tune RF using training-only folds, inspect training/validation gaps, perform the targeted regularization follow-up, and save the 24 final RF test predictions, metrics, and figures.
 5. For the MiniRocket frequency pilot, use **Sections 2.22–2.22.8**, keeping the same 785-cycle training-only subset and saved run-separated folds. The tested dependency setup used `numpy==2.3.5`, `numba==0.63.1`, `aeon==1.6.0`, and Optuna 4.x. A Colab restart after installing incompatible dependencies is sometimes necessary. Restore variables from the saved metadata/folds, rather than rerunning expensive RF experiments after a restart.
@@ -429,4 +429,7 @@ The original seed-42 Random Forest pilot showed a large random-versus-run test g
 
 The MiniRocket pilot made the initial 10 Hz choice testable: with fixed settings, 10 Hz performed best among 10/20/50/100 Hz; after 12 Optuna trials, its best observed run-separated **validation** Macro F1 was **0.6474** at 10 Hz with 1,680 kernels and Ridge alpha approximately 24.33.
 
-**Part 2 is completed as a preparation-and-pilot stage, not as the full answer to the scientific paper.** The next stage will compare Random Forest, XGBoost, MiniRocket, and CNN under appropriate held-out protocols and investigate the causes of differences between splitting methods, including neighboring-cycle similarity, acquisition-order or temperature-related shortcuts, unseen complete fault combinations, and chronological generalization.
+**Part 2 is completed as a preparation-and-pilot stage, not as the full answer to the scientific paper.** The subsequent completed stages compare Random Forest, XGBoost, MiniRocket, and CNN under appropriate held-out protocols and investigate the causes of differences between splitting methods, including neighboring-cycle similarity, acquisition-order or temperature-related shortcuts, unseen complete fault combinations, and chronological generalization.
+
+
+For the completed primary comparison and retrospective sensitivity extension, see the [main project guide](../../README.md), [updated Part 4](../part_04_research_analysis/README.md), and [Part 6](../part_06_hyperparameter_sensitivity/README.md).
