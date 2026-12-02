@@ -1,0 +1,4 @@
+# Lightweight artifact verification only; not the full training environment.
+numpy
+pandas
+scikit-learn
