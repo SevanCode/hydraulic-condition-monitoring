@@ -99,9 +99,9 @@ The additional accuracy plot is [`rq4_chronological_accuracy.png`](../../outputs
 
 ## Audit and reproducibility
 
-The refresh notebook reopens **all 192 primary held-out prediction CSVs**, this time using the 48 CNN V1 files rather than the V2 files, checks their correspondence to the saved splits and labels, and recomputes accuracy and full-coverage Macro F1. **Do not label this audit passed until the refreshed notebook has executed Section 4.7 successfully.**
+The refresh notebook reopens **all 192 primary held-out prediction CSVs**, this time using the 48 CNN V1 files rather than the V2 files, checks their correspondence to the saved splits and labels, and recomputes accuracy and full-coverage Macro F1. **Recorded audit: passed (2026-11-20).** The saved audit reports 192 verified prediction files and 192 unique model–target–split–seed groups, with 12 split definitions checked, zero accuracy mismatches and zero eligible Macro F1 mismatches. This is a recorded artifact audit, not an independent retraining.
 
-After execution, see:
+The completed audit and evidence are available here:
 
 - [`part4_prediction_audit.json`](../../outputs/part4/confirmatory_cnn_v1/audits/part4_prediction_audit.json)
 - [`all_192_prediction_checks.csv`](../../outputs/part4/confirmatory_cnn_v1/audits/all_192_prediction_checks.csv)
@@ -117,6 +117,6 @@ After execution, see:
 5. **Model-history disclosure:** The complete fixed CNN V1 grid was finished after examining exploratory V2 results. V2 must remain clearly distinguished from the main fixed-baseline comparison.
 6. **Prediction audits are consistency checks**, not evidence of field-deployment performance or independent exact retraining.
 
-## Conclusion and next step
+## Conclusion and relationship to the final extension
 
-The study demonstrates that evaluation design strongly affects the reported accuracy of several hydraulic fault classifiers, particularly for Valve and Accumulator. Fairer assessment requires stating the intended generalization target and evaluating unseen runs, unseen fault combinations, and later recording periods when relevant. After the updated prediction audit passes, share the refreshed evidence with the supervisor **before drafting the IEEE conference paper**.
+The study demonstrates that evaluation design strongly affects the reported accuracy of several hydraulic fault classifiers, particularly for Valve and Accumulator. Fairer assessment requires stating the intended generalization target and evaluating unseen runs, unseen fault combinations, and later recording periods when relevant. The completed primary comparison is the baseline for the [retrospective Optuna sensitivity extension](../part_06_hyperparameter_sensitivity/README.md). The extension adds 192 optimized main fits on the same evaluation partitions and compares them with the 192 original fits; it does not replace the fixed baseline or convert the historical study into a prospective one. See the [main README](../../README.md) for the final findings, release archive, and step-by-step reproduction and verification instructions. The [read-only verifier](../../scripts/verify_release.py) checks the distributed archive without model training.
