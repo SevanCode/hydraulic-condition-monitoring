@@ -4,7 +4,7 @@
 
 This project investigates whether high fault-classification scores on the UCI hydraulic-system dataset remain reliable when models are evaluated on unseen operating runs, unseen joint fault combinations, or a later recording period. The central contribution is a controlled comparison of evaluation protocols, not simply the construction of a classifier with the highest random-split accuracy.
 
-**Status:** Experimental pipeline and internal artifact audit completed (December 2026). The final release contains 613 files, including predictions, configurations, split definitions, eight publication tables and six publication figures in PNG and PDF formats. Independent retraining and external deployment validation have not been performed.
+**Status:** Experimental pipeline and internal artifact audit completed (December 2026); archived-result verification also passed on a fresh local macOS clone on December 3, 2026. The final release contains 613 files, including predictions, configurations, split definitions, eight publication tables and six publication figures in PNG and PDF formats. Independent retraining and external deployment validation have not been performed.
 
 - [Final research archive](outputs/hydraulic_research_final_release_v1.zip)
 - [Final sensitivity-analysis notebook](notebooks/07_optuna_hyperparameter_sensitivity_stage1-2.ipynb)
@@ -269,20 +269,35 @@ Evaluation design matters: optimization can narrow, increase or eliminate partic
 
 **Recommended first step:** use the final release instead of retraining hundreds of models. This reproduces the reported metrics from saved predictions and checks artifact integrity. It does not independently reproduce learned model weights.
 
-### 1. Obtain the repository and archive
+### 1. Obtain the repository and set up Python
 
-The repository requires authorized GitHub access while private. Clone it, or use GitHub's Code → Download ZIP option.
+Prerequisites: Git, Python 3 with pip and virtual-environment support, and internet access for dependency installation. If the repository is private, authenticate with an authorized GitHub account before cloning; otherwise GitHub may report `Repository not found`. Alternatively, use GitHub's Code → Download ZIP option and open a terminal in the extracted repository root.
+
+**macOS / Linux (Terminal):**
 
 ~~~bash
 git clone https://github.com/SevanCode/hydraulic-condition-monitoring.git
 cd hydraulic-condition-monitoring
-python -m venv .venv
-# macOS/Linux:
+python3 --version
+python3 -m venv .venv
 source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install pandas numpy scikit-learn
-python -m zipfile -e outputs/hydraulic_research_final_release_v1.zip release
+python -m pip install --upgrade pip
+python -m pip install -r requirements-verify.txt
 ~~~
+
+On macOS, the system may expose `python3` but not `python` or `pip`. Create and activate the virtual environment first, then use `python -m pip` to install into that environment. The terminal prompt should show `(.venv)`.
+
+**Windows (PowerShell):**
+
+~~~powershell
+git clone https://github.com/SevanCode/hydraulic-condition-monitoring.git
+cd hydraulic-condition-monitoring
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements-verify.txt
+~~~
+
+The Windows commands use the virtual environment's Python executable directly, so PowerShell activation is not required. If the Python launcher `py` is unavailable but `python` is installed, use `python -m venv .venv` instead.
 
 The final archive's recorded SHA-256 is:
 
@@ -292,14 +307,45 @@ The archive includes 613 files, including the manifest itself. The raw sensor fi
 
 ### 2. Verify and inspect the archived results
 
-For a convenient, read-only verification command, run from the repository root:
+Run from the repository root, after completing the platform-specific setup above.
+
+**macOS / Linux (with the virtual environment active):**
 
 ~~~bash
-python -m pip install -r requirements-verify.txt
 python scripts/verify_release.py
 ~~~
 
-See [the verification script](scripts/verify_release.py) and [minimal verification dependencies](requirements-verify.txt). It checks the distributed archive, all 384 main prediction metrics and the 60 optimized diagnostic file hashes using temporary extraction. The expanded manual verification example below is also available.
+**Windows (PowerShell):**
+
+~~~powershell
+.\.venv\Scripts\python.exe scripts/verify_release.py
+~~~
+
+Expected success message:
+
+~~~text
+Archive integrity, 384 main predictions/metrics and 60 diagnostic file hashes verified.
+~~~
+
+The script then displays a four-row, nine-column overall model comparison table. Pandas may abbreviate the displayed columns with `...` on narrow terminals; this is normal. The full table is available in the archive. To check the exit status immediately after running the script, use `echo $?` on macOS/Linux or `$LASTEXITCODE` in PowerShell; zero indicates success.
+
+**Local verification status (December 3, 2026):** The project author successfully cloned the repository on an Apple Silicon Mac, created a Python 3.13 virtual environment, installed the lightweight dependencies and ran the verification script. The expected success message and four-model comparison table were displayed without visible errors. This establishes a successful local archived-result verification, not independent model retraining. Linux and Windows commands are provided as platform-specific instructions; they have not been separately tested here.
+
+See [the verification script](scripts/verify_release.py) and [minimal verification dependencies](requirements-verify.txt). The script verifies the ZIP checksum, all 612 manifest entries, the recorded 71-check audit status, the split/label alignment and recalculated metrics for all 384 main prediction files, and the hashes of the 60 optimized diagnostic files. It extracts to a temporary directory automatically; manual extraction is not needed for verification. Do not use Python's `-O` option, which disables assertions. No GPU, raw sensor data, Optuna search or model training is required.
+
+**Optional: extract the archive to browse the publication files or run the manual example below.**
+
+macOS/Linux (active virtual environment):
+
+~~~bash
+python -m zipfile -e outputs/hydraulic_research_final_release_v1.zip release
+~~~
+
+Windows (PowerShell):
+
+~~~powershell
+.\.venv\Scripts\python.exe -m zipfile -e outputs/hydraulic_research_final_release_v1.zip release
+~~~
 
 From the repository root, open a Python interpreter or save the following as a temporary script and run it. It verifies every manifest entry, checks original/optimized test alignment and recalculates the 192 paired main metrics. It uses the release directory directly, without requiring Colab, a GPU or raw signals.
 
