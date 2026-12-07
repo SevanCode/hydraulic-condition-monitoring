@@ -1,0 +1,53 @@
+{
+  "source_commit": "32d1e576de6e8a4bc095f78f07a9ff825f025931",
+  "source_notebook": "notebooks/03_main_experiments.ipynb, cells 24 and 26 (zero-based)",
+  "software": {
+    "python": "3.13.5",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "input_git_blob_sha1": {
+    "summary_features_136.csv": "5c0835eb60c47a8aa6e6dd106683711f52cdcd00",
+    "cycle_metadata.csv": "f688fdd3ca9275502c5882a56731b68cadeeb069",
+    "run_seed101.csv": "92b6fac3497db2219bcdeaf336c5ae124f45fa64",
+    "run_seed202.csv": "c913482f55814ab08a6e80f4fd239ff5a7ae16c6",
+    "run_seed303.csv": "250c144b5afc70d3fb5c7abd365579be9edd4005"
+  },
+  "original": {
+    "n_estimators": 500,
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "criterion": "gini",
+    "max_features": "sqrt",
+    "bootstrap": true
+  },
+  "optimized": {
+    "n_estimators": 600,
+    "max_depth": 10,
+    "min_samples_split": 11,
+    "min_samples_leaf": 1,
+    "criterion": "gini",
+    "max_features": 0.5,
+    "bootstrap": true
+  },
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "depths": [
+    null,
+    3,
+    5,
+    10,
+    15,
+    20
+  ],
+  "outer_test_used": 0,
+  "inner_cv": "GroupKFold(3), run_id, only run-based outer training data",
+  "learning_curve": "seed 101, Valve, matched shuffled training subsets 279,559,839,1119",
+  "scores": "Macro F1 with fixed expected labels, gap = training minus validation",
+  "fold_precision": "Fold CSVs rounded to 10 decimal places; summary CSVs full output precision."
+}
