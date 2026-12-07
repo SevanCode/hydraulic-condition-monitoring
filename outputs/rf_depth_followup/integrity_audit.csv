@@ -1,0 +1,23 @@
+check,passed
+Original dataset contains 2205 cycles,True
+Original feature dimensions are correct,True
+Input file hashes match,True
+Seven RF configurations,True
+Nine saved internal folds,True
+Eighteen target-fold audit rows,True
+No shared operating runs,True
+No outer test observations,True
+Complete training class coverage,True
+Complete validation class coverage,True
+126 complexity experiment results,True
+No duplicate complexity experiments,True
+42 seed-level results,True
+14 aggregated complexity results,True
+36 learning curve results,True
+No duplicate learning curve results,True
+12 aggregated learning curve results,True
+36 development-overlap comparisons,True
+Complete nondevelopment class coverage,True
+Original learning curve closely reproduced,True
+Maximum-depth figure exists,True
+Comparative learning curve exists,True

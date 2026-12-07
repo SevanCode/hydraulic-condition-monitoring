@@ -1,53 +1,116 @@
 {
-  "source_commit": "32d1e576de6e8a4bc095f78f07a9ff825f025931",
-  "source_notebook": "notebooks/03_main_experiments.ipynb, cells 24 and 26 (zero-based)",
-  "software": {
-    "python": "3.13.5",
-    "scikit_learn": "1.8.0",
-    "numpy": "2.3.5",
-    "pandas": "2.2.3"
+  "configurations": {
+    "depth_10": {
+      "bootstrap": true,
+      "criterion": "gini",
+      "max_depth": 10,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "n_estimators": 500
+    },
+    "depth_15": {
+      "bootstrap": true,
+      "criterion": "gini",
+      "max_depth": 15,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "n_estimators": 500
+    },
+    "depth_20": {
+      "bootstrap": true,
+      "criterion": "gini",
+      "max_depth": 20,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "n_estimators": 500
+    },
+    "depth_3": {
+      "bootstrap": true,
+      "criterion": "gini",
+      "max_depth": 3,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "n_estimators": 500
+    },
+    "depth_5": {
+      "bootstrap": true,
+      "criterion": "gini",
+      "max_depth": 5,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "n_estimators": 500
+    },
+    "optimized": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": 10,
+      "max_features": 0.5,
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 11,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 600,
+      "oob_score": false,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "original": {
+      "bootstrap": true,
+      "criterion": "gini",
+      "max_depth": null,
+      "max_features": "sqrt",
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "n_estimators": 500
+    }
   },
-  "input_git_blob_sha1": {
-    "summary_features_136.csv": "5c0835eb60c47a8aa6e6dd106683711f52cdcd00",
-    "cycle_metadata.csv": "f688fdd3ca9275502c5882a56731b68cadeeb069",
-    "run_seed101.csv": "92b6fac3497db2219bcdeaf336c5ae124f45fa64",
-    "run_seed202.csv": "c913482f55814ab08a6e80f4fd239ff5a7ae16c6",
-    "run_seed303.csv": "250c144b5afc70d3fb5c7abd365579be9edd4005"
-  },
-  "original": {
-    "n_estimators": 500,
-    "max_depth": null,
-    "min_samples_split": 2,
-    "min_samples_leaf": 1,
-    "criterion": "gini",
-    "max_features": "sqrt",
-    "bootstrap": true
-  },
-  "optimized": {
-    "n_estimators": 600,
-    "max_depth": 10,
-    "min_samples_split": 11,
-    "min_samples_leaf": 1,
-    "criterion": "gini",
-    "max_features": 0.5,
-    "bootstrap": true
-  },
+  "development_rows": 222,
+  "experiment": "Retrospective RF complexity analysis",
+  "group_variable": "run_id",
+  "inner_validation": "GroupKFold(3)",
+  "learning_curve_fractions": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "learning_curve_seed": 101,
+  "metric": "Macro F1",
+  "outer_test_used": false,
   "seeds": [
     101,
     202,
     303
   ],
-  "depths": [
-    null,
-    3,
-    5,
-    10,
-    15,
-    20
-  ],
-  "outer_test_used": 0,
-  "inner_cv": "GroupKFold(3), run_id, only run-based outer training data",
-  "learning_curve": "seed 101, Valve, matched shuffled training subsets 279,559,839,1119",
-  "scores": "Macro F1 with fixed expected labels, gap = training minus validation",
-  "fold_precision": "Fold CSVs rounded to 10 decimal places; summary CSVs full output precision."
+  "software": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "python": "3.13.16",
+    "scikit_learn": "1.6.1"
+  },
+  "source_commit": "32d1e576de6e8a4bc095f78f07a9ff825f025931",
+  "source_files": {
+    "data/processed/cycle_metadata.csv": "f688fdd3ca9275502c5882a56731b68cadeeb069",
+    "data/processed/summary_features_136.csv": "5c0835eb60c47a8aa6e6dd106683711f52cdcd00",
+    "outputs/hydraulic_research_final_release_v1.zip": "fd22cbf7c5d7b1305c36f9d298add4f226a08127",
+    "outputs/part3/config/frozen_protocol_v1.json": "f31c8b3eed26490798f8bc6d786b02db7a80a6d4",
+    "outputs/part3/tables/rf_valve_run_learning_curve.csv": "a5ceaaf24e85f205a5456311f52d8a5458da2d81",
+    "splits/part3/run_seed101.csv": "92b6fac3497db2219bcdeaf336c5ae124f45fa64",
+    "splits/part3/run_seed202.csv": "c913482f55814ab08a6e80f4fd239ff5a7ae16c6",
+    "splits/part3/run_seed303.csv": "250c144b5afc70d3fb5c7abd365579be9edd4005"
+  },
+  "targets": [
+    "valve",
+    "accumulator"
+  ]
 }

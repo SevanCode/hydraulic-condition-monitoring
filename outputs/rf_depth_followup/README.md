@@ -1,19 +1,54 @@
-# Retrospective Random Forest complexity follow-up (2026-12-07)
+# Part 7 — Random Forest Overfitting Analysis
 
-This is an additional, internal-validation-only analysis. Original predictions, baseline and optimized held-out results are not overwritten.
+## Objective
+Investigate whether the original Random Forest generalization problems can be explained by unlimited maximum tree depth, and whether the selected hyperparameters reduce the training-validation gap.
 
-- 126 full-fold fits: two targets × seven configurations × three outer seeds × three inner folds.
-- 36 learning-curve fits: Valve, seed 101, three configurations × four matched sizes × three folds.
-- Original RF is the frozen 500-tree baseline. Depth-only variants change maximum depth and nothing else. Fully optimized RF uses 600 trees, depth 10, min_samples_split 11, min_samples_leaf 1, max_features 0.5.
-- All five input CSVs match the frozen repository Git blob hashes. See protocol.json. The current environment is scikit-learn 1.8.0; the original notebook used 1.6.1. The original curve is closely reproduced (maximum validation difference 0.37 percentage points), not bit-identical.
-- Full-fold class coverage is complete; run overlap and outer test row overlap are zero. F1 is on the 0–1 scale. Seed SD is calculated across the three per-seed fold means; curve SD is population SD across the three folds. Seeds/folds overlap, so SD is descriptive, not a confidence interval.
-- Depth-only constraints do not materially improve validation F1. Depth 3 worsens Valve validation despite reducing its gap. The fully optimized configuration improves Valve internal validation from 42.22% to 57.57% and reduces the training–validation gap from 57.78 to 42.39 pp. Accumulator validation decreases from 77.11% to 73.61%. This supports mitigation for Valve, not elimination of overfitting or a universal benefit of tuning.
-- The optimized configuration was previously selected on common development rows. Some may overlap the diagnostic validation folds. This retrospective analysis is not independent confirmation. Existing matched held-out comparisons are separate evidence.
+## Experimental design
+- Two targets: valve and accumulator.
+- Three outer seeds: 101, 202 and 303.
+- Three-fold GroupKFold using operating run IDs.
+- Seven Random Forest configurations.
+- 126 complexity experiment results.
+- 36 comparative learning-curve results.
+- 36 development-overlap comparisons using saved predictions.
+- No outer test observations used for fitting.
+- Original main results preserved.
+
+## Software
+- Python: 3.13.16
+- Scikit-learn: 1.6.1
+- NumPy: 2.4.6
+- Pandas: 2.2.3
+
+## Experimental results
+| Target | Configuration | Training F1 (%) | Validation F1 (%) | Gap (pp) |
+|---|---|---:|---:|---:|
+| accumulator | depth_10 | 99.98 | 76.90 | 23.08 |
+| accumulator | depth_15 | 100.00 | 77.22 | 22.78 |
+| accumulator | depth_20 | 100.00 | 77.13 | 22.87 |
+| accumulator | depth_3 | 77.95 | 53.70 | 24.24 |
+| accumulator | depth_5 | 95.22 | 70.31 | 24.91 |
+| accumulator | optimized | 99.93 | 73.62 | 26.31 |
+| accumulator | original | 100.00 | 77.13 | 22.87 |
+| valve | depth_10 | 100.00 | 42.31 | 57.69 |
+| valve | depth_15 | 100.00 | 42.13 | 57.87 |
+| valve | depth_20 | 100.00 | 42.12 | 57.88 |
+| valve | depth_3 | 67.01 | 34.80 | 32.21 |
+| valve | depth_5 | 94.35 | 42.35 | 52.00 |
+| valve | optimized | 99.96 | 57.57 | 42.39 |
+| valve | original | 100.00 | 42.19 | 57.81 |
 
 ## Figures
+![Maximum-depth sensitivity](rf_depth_sensitivity.png)
 
-![Depth sensitivity](rf_depth_sensitivity.svg)
+![Comparative learning curves](rf_valve_comparative_learning_curve.png)
 
-![Matched learning curves](rf_valve_comparative_learning_curve.svg)
+## Reproducibility
+Source repository commit: `32d1e576de6e8a4bc095f78f07a9ff825f025931`
 
-CSV summaries are direct numerical experiment outputs; fold tables retain ten decimal places. SVGs are generated from the summary data. See the reproducibility protocol for the source inputs and configuration. No outer test predictions are newly generated.
+The notebook records experimental procedures, predictions, scores, figures and integrity checks.
+
+## Limitations
+This is a retrospective diagnostic analysis. The selected configuration was obtained in an earlier study. A smaller training-validation gap alone does not establish improved generalization. The three outer seeds are not independent datasets. The analysis does not isolate the effects of all individual optimized hyperparameters.
+
+Integrity checks passed: 22/22.
