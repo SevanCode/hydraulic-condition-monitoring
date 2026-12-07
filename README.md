@@ -2,20 +2,24 @@
 
 Research repository for a comparative study of Random Forest (RF), XGBoost, MiniRocket and Convolutional Neural Networks (CNNs) on the UCI Condition Monitoring of Hydraulic Systems dataset. The aim is to determine whether high classification scores under random splitting remain reliable when the evaluation involves unseen operating runs, unseen joint fault combinations or later recordings.
 
-This repository preserves the full research process, including exploratory experiments, fixed-baseline comparisons, diagnostic analyses, retrospective hyperparameter selection and a controlled Random Forest complexity analysis. **The evidence used in the study comes from the executed research notebooks and their generated predictions, CSV tables, figures, configuration files and integrity audits.** The exploratory CNN V2 results are retained for transparency, but the primary original four-model comparison uses CNN V1. The retrospective extensions are reported separately.
+This repository preserves the full research process, including exploratory experiments, fixed-baseline comparisons, diagnostic analyses, retrospective hyperparameter selection a supplementary controlled Random Forest complexity analysis, and a comparative Optuna-only learning-curve analysis. **The evidence used in the study comes from the executed research notebooks and their generated predictions, CSV tables, figures, configuration files and integrity audits.** The exploratory CNN V2 results are retained for transparency, but the primary original four-model comparison uses CNN V1. The retrospective extensions are reported separately.
+
+> **IMPORTANT — Reproducing the study: cloning this repository or opening the saved figures does not train the models. To reproduce the experiments, execute the code cells in the research notebooks in the order described in the Full notebook reproduction guide, using the original data, saved partitions and recorded configurations. The saved predictions and verification scripts are a separate way to verify the published numbers without retraining. Fresh training may differ numerically across software and hardware.**
 
 ## Contents
 
 - [Research questions](#research-questions)
 - [Dataset and representations](#dataset-and-representations)
 - [Experimental design](#experimental-design)
-- [All eight notebooks](#all-eight-notebooks)
+- [All nine notebooks](#all-nine-notebooks)
 - [Main results](#main-results)
 - [Random Forest complexity and overfitting](#random-forest-complexity-and-overfitting)
+- [Comparative Optuna-only learning curves](#comparative-optuna-only-learning-curves)
 - [Evidence and output locations](#evidence-and-output-locations)
 - [Quick verification without retraining](#quick-verification-without-retraining)
 - [Full notebook reproduction guide](#full-notebook-reproduction-guide)
 - [Reproduce Notebook 08 independently](#reproduce-notebook-08-independently)
+- [Reproduce Notebook 09 independently](#reproduce-notebook-09-independently)
 - [Expected completion checks](#expected-completion-checks)
 - [Limitations and citation](#limitations-and-citation)
 
@@ -24,7 +28,7 @@ This repository preserves the full research process, including exploratory exper
 | Question | Objective |
 |---|---|
 | RQ1 — Random versus run-based evaluation | Determine whether high random-split performance transfers to unseen consecutive operating runs. |
-| RQ2 — Possible reasons for performance differences | Investigate temporal proximity, nearest-neighbor similarity, temperature features, controlled temporal exclusion, class-level errors and RF model complexity. |
+| RQ2 — Possible reasons for performance differences | Investigate temporal proximity, nearest-neighbor similarity, temperature features, controlled temporal exclusion, class-level errors and learning behavior across the four model families (with RF complexity retained as supplementary evidence). |
 | RQ3 — Unseen fault combinations | Examine classification of known component conditions when their joint four-component combination is absent from training. |
 | RQ4 — Chronological generalization | Evaluate models trained on earlier observations and tested on later observations. |
 | Hyperparameter sensitivity | Determine whether the observed conclusions depend on the original model configurations and whether selected configurations mitigate generalization difficulties. |
@@ -89,7 +93,7 @@ Exact settings are recorded in [frozen_protocol_v1.json](outputs/part3/config/fr
 
 ### Metrics and experiment counts
 
-Each configuration has 4 targets × 4 strategies × 3 seeds = 48 fits per model, giving **192 original and 192 selected/optimized main experiments**. The 384 main fits exclude pilot studies, Optuna trials, diagnostic fits and the later RF follow-up. Accuracy, precision, recall, Macro F1 and balanced accuracy are evaluated; class coverage is recorded. Macro F1 averages class-level F1 equally and is the principal metric. Full-class Macro F1 and balanced accuracy are reported as unavailable when expected test classes are absent. For chronological Cooler only class 100 is present, so its 100% accuracy cannot assess all three conditions.
+Each configuration has 4 targets × 4 strategies × 3 seeds = 48 fits per model, giving **192 original and 192 selected/optimized main experiments**. The 384 main fits exclude pilot studies, Optuna trials, diagnostic fits and the later RF and comparative learning-curve follow-ups. Accuracy, precision, recall, Macro F1 and balanced accuracy are evaluated; class coverage is recorded. Macro F1 averages class-level F1 equally and is the principal metric. Full-class Macro F1 and balanced accuracy are reported as unavailable when expected test classes are absent. For chronological Cooler only class 100 is present, so its 100% accuracy cannot assess all three conditions.
 
 Predictions are saved before metric aggregation. Main results are averaged across three seeds; the seeds are not independent datasets. A random-versus-nonrandom score gap is random score minus the corresponding nonrandom score, expressed in percentage points. This differs from the training–validation gap (training F1 minus internal validation F1).
 
@@ -99,7 +103,7 @@ Predictions are saved before metric aggregation. Main results are averaged acros
 - Proximity versus correctness: compare near and distant neighbor groups; these are observational comparisons, not causal experiments.
 - Temperature ablation: compare all 136 features, 104 non-temperature features and 32 temperature-only features under run-separated RF validation.
 - Controlled temporal exclusion: compare full training, exclusion of training cycles within ±1 recording cycle of validation observations, and three random-removal repetitions matched to the number removed per operating run. The optimized RF extension repeats this procedure (60 fits).
-- Training versus validation: RF grouped validation, learning curves and controlled maximum-depth sensitivity in Notebook 08.
+- Training versus validation: Notebook 09 compares all four models and targets using the best non-reference Optuna trials, matched training fractions and run-separated validation. Notebook 08 retains the earlier RF-only depth analysis as supplementary evidence.
 - Class-level errors: four RF confusion matrices from three-fold run-separated internal validation at outer seed 101; later class recall, chronological class-distribution shift and unseen-combination analysis.
 
 ### Retrospective hyperparameter selection
@@ -115,9 +119,9 @@ The intersection of the training memberships of all ten outer partitions contain
 
 One configuration per family is frozen before the 192 additional outer fits. Exact search spaces, trial records, settings and software versions are included in the original release archive. The small, uneven development folds and previous observation of baseline results limit interpretation. See [Part 6 documentation](src/part_06_hyperparameter_sensitivity/README.md).
 
-## All eight notebooks
+## All nine notebooks
 
-The eight notebooks are the reproducible record of our research. Notebooks 03 (Kaggle) and 04 are historical/exploratory, not alternative final baselines. The first notebook combines Parts 1 and 2. Notebook numbering and research-part numbering therefore differ.
+The nine notebooks are the reproducible record of our research. Notebooks 03 (Kaggle) and 04 are historical/exploratory, not alternative final baselines. The first notebook combines Parts 1 and 2. Notebook numbering and research-part numbering therefore differ.
 
 | Notebook | Purpose and generated evidence |
 |---|---|
@@ -129,6 +133,7 @@ The eight notebooks are the reproducible record of our research. Notebooks 03 (K
 | [06_part4_refresh_with_cnn_v1.ipynb](notebooks/06_part4_refresh_with_cnn_v1.ipynb) | Authoritative original RQ1–RQ4 analysis using CNN V1; regenerated tables/figures, class coverage and 192-prediction audit. |
 | [07_optuna_hyperparameter_sensitivity_stage1-2.ipynb](notebooks/07_optuna_hyperparameter_sensitivity_stage1-2.ipynb) | Common development set, 120 Optuna trials, selected configurations, 192 additional fits, paired comparisons, optimized RF temporal-exclusion analysis, detailed errors, 71-check audit and original final archive. |
 | [08_random_forest_overfitting_analysis.ipynb](notebooks/08_random_forest_overfitting_analysis.ipynb) | Controlled RF depth sensitivity, matched learning curves, prediction-level evidence, development-overlap analysis, 22-check audit and separate Colab-generated results package. |
+| [09_learning_curves_optuna.ipynb](notebooks/09_learning_curves_optuna.ipynb) | Primary comparative learning-behavior diagnostic: 576 fits, four models and targets, four training fractions, three seeds and grouped folds; prediction-derived losses, 16 endpoint comparisons, 12-check audit and a separate evidence archive. |
 
 Research-stage documentation: [Part 1](src/part_01_dataset_groundwork/README.md), [Part 2](src/part_02_preparation_and_first_test/README.md), [Part 3](src/part_03_main_experiments/README.md), [Part 4 primary analysis](src/part_04_research_analysis/README.md), [exploratory CNN V2 analysis](src/part_04_research_analysis/README_exploratory_cnn_v2.md), [CNN V1](src/part_05_cnn_v1_frozen_baseline/README.md), [Part 6](src/part_06_hyperparameter_sensitivity/README.md) and [Part 7 RF outputs](outputs/rf_depth_followup/README.md). [ROC/PR notes](src/part_04_research_analysis/README_ROC_PR.md) are supplementary. Older stage documentation describes the state of the research at that point, not necessarily the final comparison.
 
@@ -173,7 +178,7 @@ Values are mean percentages across three seeds, original → selected. For full 
 ### RQ1–RQ4 findings
 
 - **RQ1:** random splitting yielded higher accuracy in 12 of 16 original model–target comparisons. RF Valve Macro F1 fell from 98.16% to 42.99% under run separation. Optimization improved run-based Valve to 73.84%, reducing its random–run gap from 55.17 to 23.15 pp. MiniRocket generally handled Valve more reliably. Cooler and Pump often performed well, while Accumulator frequently showed large reductions. The test partitions differ, so the gaps cannot be attributed exclusively to temporal dependence or overfitting.
-- **RQ2:** same-run nearest training neighbors occurred in 69.12% of random validation cycles versus 0% under run separation. Neighbors within five cycles occurred in 53.06% versus 9.77%. Removing temperature features improved Valve by about 2.85 pp but reduced Accumulator by 3.62 pp. Near/far correctness was inconsistent. Original exclusion-minus-random-control effects for Valve and Accumulator were −1.48 and −1.33 pp; optimized effects were −0.75 and −1.64 pp. These effects do not fully explain the much larger RQ1 gaps. See Notebook 08 for the direct RF complexity investigation.
+- **RQ2:** same-run nearest training neighbors occurred in 69.12% of random validation cycles versus 0% under run separation. Neighbors within five cycles occurred in 53.06% versus 9.77%. Removing temperature features improved Valve by about 2.85 pp but reduced Accumulator by 3.62 pp. Near/far correctness was inconsistent. Original exclusion-minus-random-control effects for Valve and Accumulator were −1.48 and −1.33 pp; optimized effects were −0.75 and −1.64 pp. These effects do not fully explain the much larger RQ1 gaps. Notebook 09 shows large persistent valve gaps for the tree ensembles, high training and validation losses for CNN accumulator classification, and generally small cooler/pump gaps. Notebook 08 is supplementary.
 - **RQ3:** all original models achieved higher Accumulator Macro F1 on the combination-based partitions than on the run-based partitions. RF Valve improved from 46.31% to 69.34% after selection; original MiniRocket achieved 96.01%. Joint conditions and partition composition matter, not simply the restrictiveness of the split.
 - **RQ4:** original Accumulator Macro F1 ranged from 3.29% (CNN) to 27.19% (MiniRocket); after selection it remained low. All optimized models struggled with the 100 and 115 bar conditions, together 266 of 438 chronological test cycles. Cooler has one test class only. Distribution differences and error patterns are descriptive evidence, not a proven physical explanation.
 
@@ -190,7 +195,7 @@ The four original RF confusion matrices are derived from internal run-separated 
 
 ## Random Forest complexity and overfitting
 
-The final follow-up (Notebook 08) directly investigates the concern that the original unlimited tree depth may explain poor generalization. This is a retrospective diagnostic, not new outer-test tuning. All other original hyperparameters are fixed for depth-only configurations (3, 5, 10, 15, 20 and unlimited); the fully selected configuration is compared separately. Two targets, seven configurations, three seeds and three grouped folds produce **126 fits**. A further 36 learning-curve fits compare three configurations at four matched training sizes and seed 101. The development-overlap analysis reuses predictions from the 126 fits (36 comparisons, no additional training). Total: **162 new fits**, separate from the 384 main fits.
+The supplementary RF follow-up (Notebook 08) directly investigates the concern that the original unlimited tree depth may explain poor generalization. This is a retrospective diagnostic, not new outer-test tuning. All other original hyperparameters are fixed for depth-only configurations (3, 5, 10, 15, 20 and unlimited); the fully selected configuration is compared separately. Two targets, seven configurations, three seeds and three grouped folds produce **126 fits**. A further 36 learning-curve fits compare three configurations at four matched training sizes and seed 101. The development-overlap analysis reuses predictions from the 126 fits (36 comparisons, no additional training). Total: **162 new fits**, separate from the 384 main fits.
 
 The executed Colab notebook used Python 3.13.16, NumPy 2.4.6, pandas 2.2.3 and scikit-learn 1.6.1. It verified eight original input Git blob hashes, nine grouped folds, zero shared runs, zero corresponding outer-test overlap and all expected classes. The original learning curve was reproduced to floating-point precision (maximum difference about 5.6e-15 percentage points).
 
@@ -231,6 +236,56 @@ Excluding the 222 development observations from internal validation scoring wher
 
 The output directory contains the actual Colab-generated summaries, figures, configuration, fold assignments, 220,290 prediction records, 22 successful checks and a manifest of 21 payload files. The original main experiments and the v1 release archive are unchanged. The RF follow-up is a separate package.
 
+## Comparative Optuna-only learning curves
+
+Notebook 09 is the primary learning-behavior diagnostic for RQ2. It asks whether difficulties persist after parameter search, not whether tuning caused an improvement (the original-versus-selected outer experiments address that separate question). No new Optuna trials were run. Only the best non-reference completed trials were used; the original reference and duplicates of its searched parameters were excluded. All trial selection used the earlier development scores, not the new learning-curve results.
+
+| Model | Trial | Development Macro F1 (%) | Diagnostic settings |
+|---|---:|---:|---|
+| RF | 26 | 68.00 | 600 trees, depth 10, min split 11, min leaf 1, feature fraction 0.5 |
+| XGBoost | 26 | 60.04 | 400 trees, depth 2, learning rate 0.025, subsample 0.5, colsample 0.7, min child weight 3, gamma 0, L1 0, L2 5 |
+| MiniRocket | 15 | 65.97 | 3360 requested kernels, Ridge alpha 0.007122389885889827, audited SVD solver |
+| CNN | 14 | 53.08 | 64/64 filters, kernel 5, dropout 0.3, batch 16, 50 epochs, learning rate 0.0066479809827067575, weight decay 0.0001 |
+
+**Configuration distinction:** XGBoost's overall best Optuna trial was the original reference (trial 0, 61.07% development Macro F1). The earlier main optimized comparison used library defaults. Notebook 09 instead uses trial 26, the best non-reference Optuna candidate. The main tables are unchanged; their XGBoost scores are not the results of this diagnostic configuration. The MiniRocket solver is the previously audited SVD choice, not a new Optuna search dimension.
+
+### Matched experimental design
+
+- Four models × four targets × three seeds (101, 202, 303) × three inner GroupKFold folds × four nested training fractions (25%, 50%, 75%, 100%) = **576 model fits**. Four smoke tests are included, not additional fits. The 100% fraction means all eligible inner-fold training cycles, not the complete 2,205-cycle dataset.
+- The corresponding saved run-based outer training set is the source of each seed's folds. Every model and target receives identical row memberships at each seed/fold/size; validation remains fixed across training fractions. Subsets are nested cycle-level samples of the inner training rows, not whole-run subsamples. No shared derived runs across inner train/validation; no corresponding outer test rows used for fitting or scoring. Every subset includes every expected class for every target.
+- The 222 earlier development rows are excluded from primary validation scoring wherever present. Full validation results are retained. Related runs may still overlap the previous development study, and the study is retrospective. This is not a new independent test set.
+- RF and XGBoost use 136 statistical features; MiniRocket and CNN use the original 17 × 600 time-series representation. CNN normalization is fitted only on the actual training subset, with 50 fixed epochs and no validation-based checkpoint selection.
+- All scores are computed from predictions. Primary evaluation loss = 1 − Macro F1; secondary loss = 1 − accuracy (zero-one classification error). These are comparable classification metrics, not the models' native optimization losses. Fold scores are averaged within seeds, then across seeds. SDs are descriptive, not independent confidence intervals.
+
+### Results at the largest training fraction
+
+Percentages; gap is training Macro F1 minus development-excluded internal validation Macro F1 (percentage points). The change is validation F1 at 100% minus 25%. These are internal diagnostic scores, not outer test scores.
+
+| Component | Model | Training F1 (%) | Validation F1 (%) | Gap (pp) | Validation change 25–100% (pp) |
+|---|---|---:|---:|---:|---:|
+| Cooler | RF | 100.00 | 98.31 | 1.69 | -0.11 |
+| Cooler | XGBoost | 99.99 | 94.37 | 5.62 | +1.33 |
+| Cooler | MiniRocket | 100.00 | 97.54 | 2.46 | -0.17 |
+| Cooler | CNN | 99.97 | 96.78 | 3.19 | -1.27 |
+| Valve | RF | 99.97 | 59.38 | 40.59 | +7.51 |
+| Valve | XGBoost | 98.40 | 57.33 | 41.07 | +6.71 |
+| Valve | MiniRocket | 100.00 | 97.20 | 2.80 | +7.43 |
+| Valve | CNN | 100.00 | 99.91 | 0.09 | +0.88 |
+| Pump | RF | 99.92 | 98.15 | 1.77 | +1.35 |
+| Pump | XGBoost | 99.54 | 98.16 | 1.38 | +0.37 |
+| Pump | MiniRocket | 100.00 | 94.93 | 5.07 | +12.08 |
+| Pump | CNN | 95.99 | 89.67 | 6.32 | +7.11 |
+| Accumulator | RF | 99.93 | 74.92 | 25.01 | +8.53 |
+| Accumulator | XGBoost | 98.64 | 70.60 | 28.04 | +8.75 |
+| Accumulator | MiniRocket | 100.00 | 81.94 | 18.06 | +7.90 |
+| Accumulator | CNN | 68.27 | 49.72 | 18.55 | +14.19 |
+
+![Comparative learning curves](outputs/optuna_learning_curves/learning_curves/all_components_macro_f1_loss_2x2.png)
+
+The cooler generally has small training–validation gaps and high validation scores even at 25%. The pump also performs well, with validation gains of 12.08 pp for MiniRocket and 7.11 pp for CNN from 25% to 100%. For valve classification, RF and XGBoost achieve nearly perfect training F1 but only 59.38% and 57.33% validation F1 at full size (gaps of 40.59 and 41.07 pp). MiniRocket and CNN attain 97.20% and 99.91% validation F1 respectively. For accumulator classification, every model has a substantial gap (18.06–28.04 pp), and CNN has particularly low training and validation F1 (68.27% and 49.72%). Validation F1 improves from 25% to 100% for all accumulator models, although the curves need not be monotonic. Similar patterns occur when scoring the complete validation folds. The results distinguish a training-to-new-run generalization deficit from difficulty fitting the training data itself. They are consistent with overfitting, distribution differences and/or representation or optimization limitations, but cannot establish a single causal explanation.
+
+Evidence: [configuration selection](outputs/optuna_learning_curves/learning_curves/optuna_trial_selection.csv), [exact parameters](outputs/optuna_learning_curves/learning_curves/model_configurations.json), [fold scores](outputs/optuna_learning_curves/learning_curves/learning_curve_folds.csv), [summary](outputs/optuna_learning_curves/learning_curves/learning_curve_summary.csv), [endpoint comparison](outputs/optuna_learning_curves/learning_curves/largest_training_size_comparison.csv), [all predictions](outputs/optuna_learning_curves/predictions/), [audit](outputs/optuna_learning_curves/learning_curves/integrity_audit.csv), [manifest](outputs/optuna_learning_curves/learning_curves/manifest.csv). The individual component plots and model-facet views resolve coincident lines without shifting results. The original study release and Notebook 08 evidence remain unchanged.
+
 ## Evidence and output locations
 
 | Evidence | Location |
@@ -245,7 +300,8 @@ The output directory contains the actual Colab-generated summaries, figures, con
 | RQ1–RQ4 refreshed evidence | [outputs/part4/confirmatory_cnn_v1/](outputs/part4/confirmatory_cnn_v1/) |
 | Historical CNN V2 evidence | [outputs/part4/](outputs/part4/) (exclude from final baseline) |
 | Hyperparameter and full original/selected predictions | [hydraulic_research_final_release_v1.zip](outputs/hydraulic_research_final_release_v1.zip) |
-| Notebook 08 results | [outputs/rf_depth_followup/](outputs/rf_depth_followup/) |
+| Notebook 08 results | [outputs/rf_depth_followup/](outputs/rf_depth_followup/) (supplementary) |
+| Notebook 09 results | [outputs/optuna_learning_curves/](outputs/optuna_learning_curves/) |
 | Literature and references | [references/](references/) |
 
 Important original diagnostic files: [nearest-neighbor summaries](outputs/part3/tables/rq2_neighbor_similarity_summary.csv), [temperature ablation](outputs/part3/tables/rq2_temperature_ablation_summary.csv), [proximity and accuracy](outputs/part3/tables/rq2_proximity_accuracy_summary.csv), [temporal exclusion](outputs/part3/tables/rq2_temporal_exclusion_summary.csv), [original learning curve](outputs/part3/tables/rf_valve_run_learning_curve.csv).
@@ -424,6 +480,7 @@ MyDrive/
     part5_optuna_sensitivity_v1/
     hydraulic_research_final_release_v1.zip
     part7_rf_depth_followup_colab/
+    part8_optuna_learning_curves_v1/
 ```
 
 ### Step 2 — Notebook 01_and_02_preparation.ipynb
@@ -501,7 +558,13 @@ When resuming, keep verified predictions and live SQLite studies from the same p
 
 [Open notebook](https://colab.research.google.com/github/SevanCode/hydraulic-condition-monitoring/blob/main/notebooks/08_random_forest_overfitting_analysis.ipynb)
 
-Run the procedure in the next section. It requires only the original tabular inputs, saved run-based splits, original RF configuration, original learning-curve reference and original v1 ZIP containing the selected RF and development rows. It does not require CNN training, raw time-series data or Optuna reruns.
+Run the procedure in the Notebook 08 independent reproduction section. It requires only the original tabular inputs, saved run-based splits, original RF configuration, original learning-curve reference and original v1 ZIP containing the selected RF and development rows. It does not require CNN training, raw time-series data or Optuna reruns.
+
+### Step 10 — Notebook 09_learning_curves_optuna.ipynb
+
+[Open notebook in Colab](https://colab.research.google.com/github/SevanCode/hydraulic-condition-monitoring/blob/main/notebooks/09_learning_curves_optuna.ipynb)
+
+Run the procedure in the Notebook 09 independent reproduction section below. It uses the verified 10 Hz tensor generated in Notebook 01/02 and the immutable v1 archive generated in Notebook 07 (use the distributed original archive for exact configuration recovery). Notebook 08 is not a computational dependency of Notebook 09. Use a GPU runtime and execute the complete grid, not merely the plotting cells.
 
 ## Reproduce Notebook 08 independently
 
@@ -576,6 +639,122 @@ The notebook saves checkpoints and checks its frozen protocol before reuse. For 
 
 Generated output: `MyDrive/hydraulic_project_outputs/part7_rf_depth_followup_colab/RF_Overfitting_Colab_Results.zip`, containing `rf_depth_followup/`. Extract and compare the CSVs and figures with the repository's Notebook 08 outputs. The package is separate from the original v1 archive.
 
+## Reproduce Notebook 09 independently
+
+**To regenerate the learning-curve results, run all 15 numbered code cells in Notebook 09; do not just download the figures or copy the previous prediction checkpoints.** Use the published reference inputs and a new empty output workspace. The four smoke tests are included in the 576 scheduled fits.
+
+### 1. Stage the required original inputs
+
+The notebook needs exactly these two files at the following Drive locations:
+
+| Input | Location relative to `MyDrive/hydraulic_project_outputs/` |
+|---|---|
+| Original v1 archive (distributed at `outputs/hydraulic_research_final_release_v1.zip`) | `hydraulic_research_final_release_v1.zip` |
+| Original 10 Hz time-series tensor generated in Notebook 01/02 | `processed/raw_resampled_10hz.npy` |
+
+The large raw tensor is not included in Git. Download the original UCI data and execute Notebook 01/02's preprocessing and 10 Hz resampling cells with the recorded package versions. The resulting tensor must match the SHA-256 recorded in the development protocol. Use the original reference archive unchanged: a fresh Notebook 07 export is not guaranteed byte-identical even if its results agree. The notebook reads the metadata, features, saved run splits and Optuna trials directly from the archive. It does not need the output of Notebook 08.
+
+If the repository is cloned in Colab, run the following in a separate setup notebook before starting Notebook 09 (mount Drive first):
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+from pathlib import Path
+import shutil, hashlib
+repo = Path('/content/hydraulic-condition-monitoring')
+root = Path('/content/drive/MyDrive/hydraulic_project_outputs')
+root.mkdir(parents=True, exist_ok=True)
+source = repo/'outputs/hydraulic_research_final_release_v1.zip'
+dest = root/'hydraulic_research_final_release_v1.zip'
+assert source.is_file(), source
+if not dest.exists():
+    shutil.copy2(source, dest)
+assert hashlib.sha256(dest.read_bytes()).hexdigest() == '3e3e2d708462f95a709e1013d57664b6f72bc9096ba1b910bace46090df458ce'
+assert (root/'processed/raw_resampled_10hz.npy').is_file(), 'Run Notebook 01/02 preprocessing first.'
+```
+
+The required tensor SHA-256 is `6c8bae5e30f3119f35c0e07d0b6a2d6d84598a278b1c4d51f01dc8357bfb83cf`. Do not disable input assertions or silently use different data. If exact regeneration fails, investigate package versions, resampling and channel order; do not claim exact replication of the published input.
+
+### 2. Configure the environment
+
+Select Runtime → Change runtime type → GPU in Colab. Run code cell 1 to install NumPy 2.3.5, pandas 2.2.3, SciPy 1.16.3, scikit-learn 1.6.1, XGBoost 3.4.1, aeon 1.6.0 and Numba 0.63.1. Restart the session after installation; do not repeatedly rerun installation after restarting if versions already match. The recorded execution used Python 3.13.16, PyTorch 2.14.1+cu130 and Matplotlib 3.10.0. The notebook's environment check requires CUDA for CNN. Different GPU/driver/PyTorch versions can cause numerical differences. Record the actual versions, and use a new versioned workspace if the frozen protocol changes. Installation may warn about unrelated Colab packages; verify the required imports and versions instead of ignoring dependency errors.
+
+### 3. Execute the numbered code cells
+
+| Cell | What to run and verify |
+|---:|---|
+| 1–2 | Install packages, restart if necessary, mount Drive and verify imports and GPU. Set the root path consistently. |
+| 3 | Verify original v1 archive and raw tensor hashes, align all 2,205 cycles and 136 features, recover the 222 development rows. |
+| 4 | Recover the four actual non-reference Optuna configurations (RF 26, XGBoost 26, MiniRocket 15, CNN 14). No new tuning. |
+| 5 | Construct the 36 matched training subsets, with full and development-excluded validation memberships. Confirm complete class coverage, no shared runs and no corresponding outer test rows. |
+| 6 | Freeze the protocol and membership hash before model fitting. |
+| 7–8 | Define model training, prediction and verified checkpoint functions. |
+| 9 | Train the four scheduled smoke-test fits; these count toward 576. |
+| 10 | Set `MAX_NEW_FITS = None` to run all remaining fits, or use a finite number for batches. Confirm 576/576. |
+| 11 | Recompute 1,728 fold scores (train, full validation and nondevelopment validation), aggregate 192 summary rows and save prediction inventory. |
+| 12 | Compute all 64 size/model/target gap rows and 16 largest-size comparisons. |
+| 13 | Generate the four component curves, 2×2 publication figure, model-specific facets and classification-error plots. |
+| 14 | Pass all 12 checks, create manifest and export the results ZIP. |
+| 15 | Download the ZIP; separately download the executed `.ipynb` with outputs. |
+
+The notebook saves every prediction checkpoint to `part8_optuna_learning_curves_v1/checkpoints/`. On interruption, restore cells 2–8 and continue with cell 10 under the same protocol. For a fresh replication, use a new empty `WORK` folder; do not seed it with the published predictions. A changed protocol must not reuse the old checkpoints. Keep the fixed 50 CNN epochs and all four fractions unchanged. Results are written to `part8_optuna_learning_curves_v1/learning_curves/`; the export `Optuna_Learning_Curves_Results.zip` includes `learning_curves/` and `predictions/`. Compare your newly generated CSVs against the distributed results, and document any differences rather than overwriting them to force agreement.
+
+### 4. Verify published Notebook 09 evidence without retraining
+
+This is an integrity and metric-recalculation check, **not a substitute for running the notebook**. From the cloned repository, after installing `requirements-verify.txt`, run the following in Python (or a Jupyter cell with the working directory set to the repository root):
+
+```python
+from pathlib import Path
+import hashlib
+import pandas as pd
+import numpy as np
+from sklearn.metrics import f1_score, accuracy_score
+
+root = Path('outputs/optuna_learning_curves')
+results = root/'learning_curves'
+manifest = pd.read_csv(results/'manifest.csv')
+assert len(manifest) == 617
+for row in manifest.itertuples():
+    p = root/row.file
+    assert p.stat().st_size == row.size_bytes, row.file
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == row.sha256, row.file
+inventory = pd.read_csv(results/'prediction_inventory.csv')
+assert len(inventory) == 576
+keys = ['model','target','seed','fold','training_percent','subset']
+scores = pd.read_csv(results/'learning_curve_folds.csv').set_index(keys)
+assert len(scores) == 1728 and scores.index.is_unique
+meta = pd.read_csv('data/processed/cycle_metadata.csv')
+count = 0
+for row in inventory.itertuples():
+    p = root/'predictions'/row.filename
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == row.sha256
+    d = pd.read_csv(p)
+    assert len(d) == row.rows
+    labels = sorted(meta[row.target].unique())
+    tr = d[d.subset == 'train']
+    va = d[d.subset == 'validation']
+    assert set(tr.run_id).isdisjoint(va.run_id)
+    for sub, part in [('train', tr), ('validation_full', va),
+                      ('validation_nondev', va[~va.in_optuna_development])]:
+        assert set(part.y_true) == set(labels)
+        assert np.array_equal(part.y_true.to_numpy(),
+                              meta.iloc[part.row_index][row.target].to_numpy())
+        f1 = f1_score(part.y_true, part.y_pred, labels=labels,
+                      average='macro', zero_division=0)
+        acc = accuracy_score(part.y_true, part.y_pred)
+        ref = scores.loc[(row.model,row.target,row.seed,row.fold,
+                          row.training_percent,sub)]
+        assert np.allclose([f1,acc,1-f1,1-acc],
+            [ref.macro_f1,ref.accuracy,ref.macro_f1_loss,ref.zero_one_loss],
+            rtol=0,atol=1e-12)
+        count += 1
+assert count == 1728
+assert pd.read_csv(results/'integrity_audit.csv').passed.all()
+print('Verified 617 payload hashes and 1,728 prediction-derived scores.')
+```
+
+The actual exported reference ZIP has SHA-256 `d8897e3243b4d13d773ee1b9c49e65884e21ef7ee322bc72b4117bcdf07c67d7`. Its manifest covers 617 payload files (576 predictions and 41 other files); the manifest itself is the 618th ZIP entry. Fresh archives may have different binary hashes. Compare their metrics and recorded protocols, not only their ZIP hash.
+
 ## Expected completion checks
 
 | Checkpoint | Recorded evidence |
@@ -598,13 +777,17 @@ Generated output: `MyDrive/hydraulic_project_outputs/part7_rf_depth_followup_col
 | Notebook 08 integrity checks | 22/22 |
 | Notebook 08 manifest payload files | 21 |
 | Notebook 08 original-curve reproduction | 0.00 pp at reported precision |
+| Notebook 09 fitted tasks / audited training subsets | 576 / 36 |
+| Notebook 09 prediction rows / fold scores | 755,168 / 1,728 |
+| Notebook 09 aggregate rows / endpoint comparisons | 192 / 16 |
+| Notebook 09 integrity checks / manifest payloads | 12/12 / 617 |
 
 ## Limitations and citation
 
-The dataset comes from one controlled hydraulic test system. Run IDs are derived from constant label tuples, not independently recorded machine sessions. The three seeds do not represent independent replications and the single chronological boundary does not assess alternative future periods. Incomplete chronological Cooler class coverage prevents full-class metrics. Model differences also reflect input representation differences. The small common development set and retrospective experimental history limit independent inference. The RF diagnostics are specific to RF; the depth sweep does not identify every individual hyperparameter effect. Development-overlap checks exclude rows from scoring, not all related runs or prior knowledge. Neighbor proximity, temperature effects and class distribution shifts do not establish a causal physical mechanism. A smaller training–validation gap alone is not evidence of improved generalization.
+The dataset comes from one controlled hydraulic test system. Run IDs are derived from constant label tuples, not independently recorded machine sessions. The three seeds do not represent independent replications and the single chronological boundary does not assess alternative future periods. Incomplete chronological Cooler class coverage prevents full-class metrics. Model differences also reflect input representation differences. The small common development set and retrospective experimental history limit independent inference. The RF diagnostics are specific to RF; the comparative curves cover all models but only run-separated internal validation. Notebook 09 uses a distinct XGBoost candidate and does not compare original with optimized training behavior; the depth sweep does not identify every individual hyperparameter effect. Development-overlap checks exclude rows from scoring, not all related runs or prior knowledge. Neighbor proximity, temperature effects and class distribution shifts do not establish a causal physical mechanism. A smaller training–validation gap alone is not evidence of improved generalization.
 
 The notebook outputs and released prediction files support the reported results and allow independent verification of scores. They are not evidence of independent external deployment validation, and the verification scripts do not establish that every training procedure has been independently rerun on all platforms. Match source inputs and software versions for replication; record any discrepancies and retain newly generated artifacts separately.
 
-Overall, high random-split scores do not necessarily transfer to unfamiliar conditions. Cooler and Pump generally perform well, Valve and Accumulator are more challenging, and MiniRocket has the highest descriptive average Macro F1 both before and after selection. Hyperparameter selection can mitigate particular problems but does not resolve them consistently. Restricting RF depth alone did not substantially improve validation, while the full selected configuration improved Valve and worsened Accumulator. Reliable assessment therefore requires evaluation strategies appropriate to the intended application, class-level error analysis and clear reporting of limitations.
+Overall, high random-split scores do not necessarily transfer to unfamiliar conditions. Cooler and Pump generally perform well, Valve and Accumulator are more challenging, and MiniRocket has the highest descriptive average Macro F1 both before and after selection. Hyperparameter selection can mitigate particular problems but does not resolve them consistently. Restricting RF depth alone did not substantially improve validation, while the full selected configuration improved Valve and worsened Accumulator. The four-model learning curves show persistent valve gaps for tree ensembles and low CNN training and validation scores for accumulator classification. Reliable assessment therefore requires evaluation strategies appropriate to the intended application, class-level error analysis and clear reporting of limitations.
 
-Dataset citation: N. Helwig, E. Pignanelli and A. Schütze, *Condition Monitoring of Hydraulic Systems*, UCI Machine Learning Repository, DOI: [10.24432/C5CW21](https://doi.org/10.24432/C5CW21). See [references/README.md](references/README.md) and [literature_review.xlsx](references/literature_review.xlsx) for the project's literature and model references. When citing this work, identify the repository commit, original v1 archive and separate Notebook 08 follow-up used. Respect the dataset's terms and the university's research-integrity and assistance-disclosure requirements.
+Dataset citation: N. Helwig, E. Pignanelli and A. Schütze, *Condition Monitoring of Hydraulic Systems*, UCI Machine Learning Repository, DOI: [10.24432/C5CW21](https://doi.org/10.24432/C5CW21). See [references/README.md](references/README.md) and [literature_review.xlsx](references/literature_review.xlsx) for the project's literature and model references. When citing this work, identify the repository commit, original v1 archive and separate Notebook 08/09 follow-ups used. Respect the dataset's terms and the university's research-integrity and assistance-disclosure requirements.

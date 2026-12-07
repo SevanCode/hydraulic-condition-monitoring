@@ -1,0 +1,13 @@
+check,passed
+576 unique fitted tasks,True
+36 audited training subsets,True
+No corresponding outer test overlap,True
+No shared runs,True
+No development rows in primary validation,True
+All 1728 fold scores,True
+All 192 aggregated scores,True
+All 16 largest-size comparisons,True
+All four main component figures,True
+Combined 2x2 figure,True
+Every prediction file hash matches,True
+Exact immutable input archive,True

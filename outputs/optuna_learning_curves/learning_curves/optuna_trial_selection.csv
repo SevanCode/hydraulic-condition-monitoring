@@ -1,0 +1,5 @@
+model,trial,development_macro_f1,overall_best_trial,overall_best_macro_f1,excluded_reference_trial,selection
+RF,26,0.6799981774325176,26,0.6799981774325176,0,best non-reference Optuna trial
+XGBoost,26,0.6004039639339985,0,0.6106696954715325,0,best non-reference Optuna trial
+MiniRocket,15,0.659739648339303,15,0.659739648339303,0,best non-reference Optuna trial
+CNN,14,0.5307927635910444,14,0.5307927635910444,0,best non-reference Optuna trial

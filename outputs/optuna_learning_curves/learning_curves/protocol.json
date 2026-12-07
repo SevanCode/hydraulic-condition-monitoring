@@ -1,0 +1,138 @@
+{
+  "cnn_epoch_rule": "fixed 50 epochs; no early stopping",
+  "configurations": {
+    "CNN": {
+      "batch_size": 16,
+      "dropout": 0.3,
+      "epochs": 50,
+      "filters1": 64,
+      "filters2": 64,
+      "kernel_size": 5,
+      "learning_rate": 0.0066479809827067575,
+      "weight_decay": 0.0001
+    },
+    "MiniRocket": {
+      "estimator": "RidgeClassifier",
+      "n_kernels": 3360,
+      "ridge_alpha": 0.007122389885889827,
+      "solver": "svd"
+    },
+    "RF": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": 10,
+      "max_features": 0.5,
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 1,
+      "min_samples_split": 11,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 600,
+      "oob_score": false,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "XGBoost": {
+      "colsample_bytree": 0.7,
+      "eval_metric": "mlogloss",
+      "gamma": 0.0,
+      "learning_rate": 0.025,
+      "max_depth": 2,
+      "min_child_weight": 3,
+      "n_estimators": 400,
+      "objective": "multi:softprob",
+      "reg_alpha": 0.0,
+      "reg_lambda": 5.0,
+      "subsample": 0.5,
+      "tree_method": "hist",
+      "verbosity": 0
+    }
+  },
+  "metrics": [
+    "1-macro_f1",
+    "zero_one_error"
+  ],
+  "models": [
+    "RF",
+    "XGBoost",
+    "MiniRocket",
+    "CNN"
+  ],
+  "primary_validation": "exclude Optuna development rows from scoring; also save full validation",
+  "python": "3.13.16",
+  "raw_sha256": "6c8bae5e30f3119f35c0e07d0b6a2d6d84598a278b1c4d51f01dc8357bfb83cf",
+  "release_sha256": "3e3e2d708462f95a709e1013d57664b6f72bc9096ba1b910bace46090df458ce",
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "selection": [
+    {
+      "development_macro_f1": 0.6799981774325176,
+      "excluded_reference_trial": 0,
+      "model": "RF",
+      "overall_best_macro_f1": 0.6799981774325176,
+      "overall_best_trial": 26,
+      "selection": "best non-reference Optuna trial",
+      "trial": 26
+    },
+    {
+      "development_macro_f1": 0.6004039639339985,
+      "excluded_reference_trial": 0,
+      "model": "XGBoost",
+      "overall_best_macro_f1": 0.6106696954715325,
+      "overall_best_trial": 0,
+      "selection": "best non-reference Optuna trial",
+      "trial": 26
+    },
+    {
+      "development_macro_f1": 0.659739648339303,
+      "excluded_reference_trial": 0,
+      "model": "MiniRocket",
+      "overall_best_macro_f1": 0.659739648339303,
+      "overall_best_trial": 15,
+      "selection": "best non-reference Optuna trial",
+      "trial": 15
+    },
+    {
+      "development_macro_f1": 0.5307927635910444,
+      "excluded_reference_trial": 0,
+      "model": "CNN",
+      "overall_best_macro_f1": 0.5307927635910444,
+      "overall_best_trial": 14,
+      "selection": "best non-reference Optuna trial",
+      "trial": 14
+    }
+  ],
+  "software": {
+    "aeon": "1.6.0",
+    "matplotlib": "3.10.0",
+    "numba": "0.63.1",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.16.3",
+    "torch": "2.14.1+cu130",
+    "xgboost": "3.4.1"
+  },
+  "subset_membership_sha256": "a18e5f93b40e7f948472d597bc7d4d72185741b045cc886362f7a4ae1a80f305",
+  "subset_rule": "nested seeded permutation with smallest subset complete across all targets",
+  "targets": [
+    "cooler",
+    "valve",
+    "pump",
+    "accumulator"
+  ],
+  "training_percent": [
+    25,
+    50,
+    75,
+    100
+  ],
+  "validation": "3-fold GroupKFold within corresponding run training set"
+}
